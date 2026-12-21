@@ -408,7 +408,9 @@
           <div id="d-sign-list"></div>
         </div>
 
-        <div style="height:105px;"></div>
+        <button type="button" id="btn-delete-report" class="btn btn-outline-red btn-sm btn-block" style="margin-top:4px;margin-bottom:14px;">Hapus Laporan Ini (Sandi)</button>
+
+        <div style="height:120px;"></div>
       </div>
     </section>
   </div>
@@ -642,6 +644,10 @@
       });
 
       document.getElementById('btn-back-list').addEventListener('click', closeDetail);
+      document.getElementById('btn-delete-report').addEventListener('click', () => {
+        const r = state.reports.find((x) => x.id === state.detailId);
+        if (r) doDeleteReport(r);
+      });
 
       // Modal Revisi
       document.getElementById('rev-who-restu').addEventListener('click', () => setRevisiWho('restu'));
@@ -1261,6 +1267,27 @@
         }
         haptic('success');
         showToast('PDF berhasil dikirim ulang ke DM Raka!');
+        await refreshReports();
+      });
+    }
+
+    function doDeleteReport(r) {
+      ensureAuthThen(async () => {
+        const ok = await askConfirm(
+          `Yakin hapus permanen laporan No Form ${r.no_form} (${formatTanggalIndo(r.tanggal)})? Data tidak bisa dikembalikan.`
+        );
+        if (!ok) return;
+        const res = await api({ action: 'deleteReport', token: state.token, id: r.id }, 'Menghapus laporan...');
+        if (!res.ok) {
+          showToast(res.error || 'Gagal menghapus laporan.');
+          haptic('error');
+          return;
+        }
+        haptic('success');
+        showToast(`Laporan No Form ${r.no_form} dihapus.`);
+        if (state.editingId === r.id) resetFormToNew();
+        closeDetail();
+        switchTab('laporan');
         await refreshReports();
       });
     }
