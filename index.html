@@ -22,6 +22,8 @@
       --red-bg: rgba(220, 38, 38, 0.13);
       --blue-bg: rgba(36, 129, 204, 0.13);
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
     }
     body.dark {
       --border: rgba(255, 255, 255, 0.12);
@@ -35,6 +37,7 @@
       color: var(--text);
       font-size: 14px;
       padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
     .app { max-width: 560px; margin: 0 auto; padding: 14px 14px 24px; }
     .hidden { display: none !important; }
@@ -45,6 +48,16 @@
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
+      transition: transform 0.18s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .report-card {
+      cursor: pointer;
+      animation: cardIn 0.36s var(--ease) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+    .report-card:active {
+      transform: scale(0.985);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     }
     h1, h2, h3, p { margin: 0; }
     .page-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
@@ -60,8 +73,12 @@
       font-size: 14px;
       font-family: inherit;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(36, 129, 204, 0.16);
+    }
     input[readonly] { background: rgba(128,128,128,0.08); }
     .row2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
     .btn {
@@ -69,7 +86,9 @@
       min-height: 44px; padding: 0 14px;
       border-radius: 10px; border: 1px solid transparent;
       font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: transform 0.15s var(--ease-spring), opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
     }
+    .btn:active:not(:disabled) { transform: scale(0.955); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-block { width: 100%; }
     .btn-primary { background: var(--primary); color: var(--primary-text); }
@@ -84,11 +103,25 @@
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
       white-space: nowrap;
+      transition: transform 0.2s var(--ease-spring);
     }
     .b-pending { color: var(--amber); background: var(--amber-bg); }
     .b-partial { color: var(--primary); background: var(--blue-bg); }
     .b-approved { color: var(--green); background: var(--green-bg); }
     .b-revisi { color: var(--red); background: var(--red-bg); }
+
+    /* Animasi tampilan halaman */
+    #tab-isi:not(.hidden),
+    #tab-laporan:not(.hidden),
+    #list-view:not(.hidden),
+    #detail-view:not(.hidden),
+    #form-view:not(.hidden),
+    #lock-view:not(.hidden) {
+      animation: pageIn 0.28s var(--ease) both;
+    }
+    #jam-custom-wrap:not(.hidden) {
+      animation: expandIn 0.24s var(--ease) both;
+    }
 
     /* Bottom Nav */
     .bnav {
@@ -101,13 +134,20 @@
       padding: 10px 0 9px; font-size: 11.5px; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
       position: relative; cursor: pointer; font-family: inherit;
+      transition: color 0.2s ease, transform 0.15s var(--ease);
     }
+    .bnav button:active { transform: scale(0.92); }
     .bnav button.active { color: var(--primary); }
+    .bnav button.active .nav-ico {
+      animation: navPop 0.34s var(--ease-spring);
+    }
+    .nav-ico { display: inline-block; font-size: 18px; }
     .nav-badge {
       position: absolute; top: 5px; left: calc(50% + 10px);
       background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
       min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px;
       display: inline-flex; align-items: center; justify-content: center;
+      animation: badgePulse 2s ease-in-out infinite;
     }
 
     /* Lock screen */
@@ -116,31 +156,52 @@
       width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px;
       background: var(--primary); color: #fff;
       display: flex; align-items: center; justify-content: center; font-size: 24px;
+      box-shadow: 0 6px 18px rgba(36, 129, 204, 0.28);
+      animation: lockFloat 3s ease-in-out infinite;
     }
     .pw-box { position: relative; margin: 14px 0; text-align: left; }
+    .pw-box.shake { animation: shakeX 0.38s ease; }
+    .pw-box.shake input {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
     .pw-eye {
       position: absolute; right: 8px; top: 24px; background: none; border: none;
       color: var(--muted); padding: 6px; cursor: pointer; font-size: 15px;
+      transition: transform 0.15s ease;
     }
+    .pw-eye:active { transform: scale(0.85); }
 
     /* Task editor */
+    .task-list-pop { animation: listPulse 0.28s var(--ease); }
     .task-item {
       border: 1px solid var(--border); border-radius: 10px; padding: 8px;
       margin-bottom: 8px; background: rgba(128,128,128,0.03);
+      transition: transform 0.18s var(--ease), opacity 0.16s ease, border-color 0.2s ease;
+    }
+    .task-item.task-in { animation: taskIn 0.28s var(--ease-spring) both; }
+    .task-item.task-out {
+      opacity: 0;
+      transform: translateX(36px) scale(0.95);
+      pointer-events: none;
     }
     .task-head { display: flex; align-items: center; gap: 6px; }
     .task-no { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 22px; text-align: center; }
     .task-del {
       min-width: 34px; min-height: 34px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--card); color: var(--red); font-weight: 700; cursor: pointer;
+      transition: transform 0.14s var(--ease-spring), background-color 0.15s ease;
     }
+    .task-del:active { transform: scale(0.86); background: var(--red-bg); }
     .task-note { margin-top: 6px; padding-left: 28px; }
     .task-note input { padding: 7px 10px; font-size: 12.5px; }
     .btn-add-task {
       width: 100%; border: 1.5px dashed var(--primary); background: var(--blue-bg);
       color: var(--primary); border-radius: 10px; padding: 10px; font-weight: 600;
       cursor: pointer; margin-top: 4px; font-family: inherit;
+      transition: transform 0.15s var(--ease-spring), background-color 0.18s ease;
     }
+    .btn-add-task:active { transform: scale(0.97); }
     .jam-box {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
       padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
@@ -149,6 +210,7 @@
     .alert-box {
       border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
       font-size: 12.5px; line-height: 1.4;
+      animation: expandIn 0.25s var(--ease) both;
     }
     .alert-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(220,38,38,0.3); }
     .alert-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(217,119,6,0.3); }
@@ -160,7 +222,9 @@
       border: 1px solid var(--border); background: var(--card); color: var(--text);
       padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; white-space: nowrap; font-family: inherit;
+      transition: transform 0.15s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
+    .pill:active { transform: scale(0.93); }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .stats-bar {
       display: flex; gap: 8px; font-size: 12px; color: var(--muted);
@@ -170,6 +234,10 @@
     .rc-title { font-size: 15px; font-weight: 700; }
     .rc-meta { font-size: 12.5px; color: var(--muted); margin: 5px 0 8px; line-height: 1.4; }
     .rc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    /* Refresh icon spin */
+    .ico-spin { display: inline-block; font-size: 14px; line-height: 1; }
+    .ico-spin.spinning { animation: sp 0.75s linear infinite; }
 
     /* Detail view */
     .detail-head {
@@ -197,43 +265,66 @@
       background: var(--card); border-top: 1px solid var(--border);
       padding: 10px 14px; z-index: 15;
     }
+    .sticky-actions:not(.hidden) { animation: barUp 0.28s var(--ease) both; }
     .sticky-actions-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     /* Modal / Sheet */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
       display: flex; align-items: flex-end; justify-content: center; z-index: 50;
     }
+    .modal-bg:not(.hidden) { animation: fadeIn 0.2s ease both; }
     .modal-bg.center { align-items: center; padding: 14px; }
     .sheet {
       background: var(--card); width: 100%; max-width: 560px;
       border-radius: 16px 16px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
       max-height: 90vh; overflow-y: auto;
     }
+    .modal-bg:not(.center):not(.hidden) .sheet { animation: sheetUp 0.3s var(--ease) both; }
     .modal-bg.center .sheet { border-radius: 14px; }
+    .modal-bg.center:not(.hidden) .sheet { animation: modalPop 0.26s var(--ease-spring) both; }
     .sheet-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
 
     /* Toast & Loader */
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 10px;
+      position: fixed; top: 14px; left: 50%;
+      transform: translate(-50%, -22px) scale(0.95);
+      opacity: 0; pointer-events: none;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: #fff; padding: 10px 16px; border-radius: 12px;
       font-size: 13px; font-weight: 600; z-index: 100; max-width: 90%;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.22); text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.24); text-align: center;
+      transition: transform 0.3s var(--ease-spring), opacity 0.22s ease;
     }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
     .loader-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.25);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.26);
+      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
       display: flex; align-items: center; justify-content: center; z-index: 90;
     }
+    .loader-bg:not(.hidden) { animation: fadeIn 0.18s ease both; }
     .spinner-card {
       background: var(--card); padding: 16px 22px; border-radius: 12px;
       display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: var(--shadow);
+      animation: modalPop 0.24s var(--ease-spring) both;
     }
     .spin {
       width: 18px; height: 18px; border: 2.5px solid var(--border);
       border-top-color: var(--primary); border-radius: 50%;
       animation: sp 0.7s linear infinite;
     }
-    @keyframes sp { to { transform: rotate(360deg); } }
+
+    /* Confetti burst */
+    .confetti-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 120;
+    }
+    .confetti-piece {
+      position: absolute;
+      opacity: 0;
+      animation: confettiFly var(--dur, 1s) var(--ease) forwards;
+    }
 
     /* Preview A4 card */
     .a4-paper {
@@ -247,24 +338,94 @@
       display: inline-block; border: 1.5px solid #16a34a; background: #ecfdf5;
       color: #16a34a; font-weight: 700; font-size: 9px; padding: 2px 8px; margin: 4px 0;
     }
+
+    /* Keyframes */
+    @keyframes sp { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes expandIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes barUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes navPop {
+      0% { transform: scale(0.82); }
+      60% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+    @keyframes lockFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes taskIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes listPulse {
+      0% { opacity: 0.55; transform: scale(0.985); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      55% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot-mid, 220deg)) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx2), var(--dy2)) rotate(var(--rot-end, 440deg)) scale(0.5); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .confetti-layer { display: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- TAB 1: ISI LAPORAN -->
     <section id="tab-isi" class="hidden">
-      <!-- Gate sandi -->
+      <!-- Gate password -->
       <div id="lock-view" class="card lock-wrap">
         <div class="lock-ico">🔒</div>
         <h2>Menu Isi Laporan</h2>
-        <p class="sub" style="margin-top:6px;">Masukkan sandi khusus untuk mengisi laporan harian (Raka Galoh S)</p>
-        <div class="pw-box">
-          <label class="label" for="pw-input">Kata Sandi</label>
-          <input id="pw-input" type="password" placeholder="Masukkan sandi..." autocomplete="current-password" />
-          <button type="button" class="pw-eye" id="pw-toggle" aria-label="Tampilkan sandi">👁</button>
+        <p class="sub" style="margin-top:6px;">Masukkan password khusus untuk mengisi laporan harian (Raka Galoh S)</p>
+        <div class="pw-box" id="pw-box">
+          <label class="label" for="pw-input">Password</label>
+          <input id="pw-input" type="password" placeholder="Masukkan password..." autocomplete="current-password" />
+          <button type="button" class="pw-eye" id="pw-toggle" aria-label="Tampilkan password">👁</button>
         </div>
         <button class="btn btn-primary btn-block" id="btn-login">Masuk</button>
-        <p class="sub" style="margin-top:14px;">Atasan (Restu &amp; Wita) dapat langsung membuka tab <b>Laporan</b> tanpa sandi.</p>
+        <p class="sub" style="margin-top:14px;">Atasan (Restu &amp; Wita) dapat langsung membuka tab <b>Laporan</b> tanpa password.</p>
       </div>
 
       <!-- Form Isi Laporan -->
@@ -349,7 +510,9 @@
       <div id="list-view">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <h1 class="page-title" style="margin:0;">Daftar Laporan Harian</h1>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh">Muat Ulang</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh">
+            <span class="ico-spin" id="refresh-ico">↻</span> Muat Ulang
+          </button>
         </div>
 
         <div class="card" style="padding:10px 12px;">
@@ -408,7 +571,7 @@
           <div id="d-sign-list"></div>
         </div>
 
-        <button type="button" id="btn-delete-report" class="btn btn-outline-red btn-sm btn-block" style="margin-top:4px;margin-bottom:14px;">Hapus Laporan Ini (Sandi)</button>
+        <button type="button" id="btn-delete-report" class="btn btn-outline-red btn-sm btn-block" style="margin-top:4px;margin-bottom:14px;">Hapus Laporan Ini (Password)</button>
 
         <div style="height:120px;"></div>
       </div>
@@ -423,11 +586,11 @@
   <!-- BOTTOM NAV -->
   <nav class="bnav">
     <button type="button" id="nav-isi">
-      <span style="font-size:18px;">🔒</span>
+      <span class="nav-ico">🔒</span>
       <span>Isi Laporan</span>
     </button>
     <button type="button" id="nav-laporan" class="active">
-      <span style="font-size:18px;">📋</span>
+      <span class="nav-ico">📋</span>
       <span>Laporan</span>
       <span class="nav-badge hidden" id="pending-badge">0</span>
     </button>
@@ -483,7 +646,7 @@
   <div id="loader" class="loader-bg hidden">
     <div class="spinner-card"><div class="spin"></div><span id="loader-txt">Memuat...</span></div>
   </div>
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast"></div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyuIealaAjkIRVVM5rc0luKaeRWCJFazaFqUSAWeMCtgL8AVxEEOQ55T3zzqFzMv-I/exec';
@@ -540,6 +703,11 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
+        if (!data.ok && typeof data.error === 'string') {
+          data.error = data.error
+            .replace(/\bSandi\b/g, 'Password')
+            .replace(/\bsandi\b/g, 'password');
+        }
         if (!data.ok && data.code === 'UNAUTHORIZED') {
           state.token = '';
           sessionStorage.removeItem('lh_token');
@@ -615,7 +783,7 @@
       document.getElementById('btn-copy-prev').addEventListener('click', copyPreviousReport);
       document.getElementById('btn-edit-tpl').addEventListener('click', openTemplateModal);
       document.getElementById('btn-add-task').addEventListener('click', () => {
-        state.tasks.push({ tugas: '', catatan: '' });
+        state.tasks.push({ tugas: '', catatan: '', _anim: true });
         renderTasks();
         const inputs = document.querySelectorAll('#task-list input.task-txt');
         if (inputs.length) inputs[inputs.length - 1].focus();
@@ -688,12 +856,24 @@
       document.getElementById('form-view').classList.toggle('hidden', !authed);
     }
 
+    function shakePasswordBox() {
+      const box = document.getElementById('pw-box');
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
+    }
+
     async function handleLogin() {
       const pw = document.getElementById('pw-input').value;
-      if (!pw) { showToast('Masukkan sandi dulu.'); return; }
+      if (!pw) {
+        shakePasswordBox();
+        showToast('Masukkan password dulu.');
+        return;
+      }
       const data = await api({ action: 'login', password: pw }, 'Memverifikasi...');
       if (!data.ok) {
-        showToast(data.error || 'Sandi salah.');
+        shakePasswordBox();
+        showToast(data.error || 'Password salah.');
         haptic('error');
         return;
       }
@@ -716,7 +896,7 @@
       } else {
         state.pendingActionAfterLogin = fn;
         switchTab('isi');
-        showToast('Masukkan sandi dulu untuk melanjutkan.');
+        showToast('Masukkan password dulu untuk melanjutkan.');
       }
     }
 
@@ -743,10 +923,20 @@
       document.getElementById('jam-fri-badge').classList.toggle('hidden', !(info.isFriday && s === '18:00'));
     }
 
+    function pulseTaskList() {
+      const box = document.getElementById('task-list');
+      box.classList.remove('task-list-pop');
+      void box.offsetWidth;
+      box.classList.add('task-list-pop');
+    }
+
     function loadTemplateIntoForm(askToast) {
       state.tasks = state.template.map((t) => ({ tugas: t, catatan: '' }));
       renderTasks();
-      if (askToast) showToast('Template rutin dimuat.');
+      if (askToast) {
+        pulseTaskList();
+        showToast('Template rutin dimuat.');
+      }
     }
 
     function copyPreviousReport() {
@@ -757,6 +947,7 @@
       const latest = state.reports[0];
       state.tasks = (latest.tasks || []).map((t) => ({ tugas: t.tugas, catatan: '' }));
       renderTasks();
+      pulseTaskList();
       showToast('Disalin dari No Form ' + latest.no_form);
     }
 
@@ -765,7 +956,8 @@
       box.innerHTML = '';
       state.tasks.forEach((item, idx) => {
         const div = document.createElement('div');
-        div.className = 'task-item';
+        div.className = 'task-item' + (item._anim ? ' task-in' : '');
+        if (item._anim) delete item._anim;
 
         const head = document.createElement('div');
         head.className = 'task-head';
@@ -779,15 +971,21 @@
         inp.className = 'task-txt';
         inp.value = item.tugas;
         inp.placeholder = 'Deskripsi tugas...';
-        inp.addEventListener('input', (e) => { state.tasks[idx].tugas = e.target.value; });
+        inp.addEventListener('input', (e) => { item.tugas = e.target.value; });
 
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'task-del';
         del.textContent = '×';
         del.addEventListener('click', () => {
-          state.tasks.splice(idx, 1);
-          renderTasks();
+          if (div.dataset.removing) return;
+          div.dataset.removing = '1';
+          div.classList.add('task-out');
+          setTimeout(() => {
+            const realIdx = state.tasks.indexOf(item);
+            if (realIdx !== -1) state.tasks.splice(realIdx, 1);
+            renderTasks();
+          }, 160);
         });
 
         head.append(no, inp, del);
@@ -798,7 +996,7 @@
         noteInp.type = 'text';
         noteInp.value = item.catatan || '';
         noteInp.placeholder = 'Catatan baris (opsional)';
-        noteInp.addEventListener('input', (e) => { state.tasks[idx].catatan = e.target.value; });
+        noteInp.addEventListener('input', (e) => { item.catatan = e.target.value; });
         noteWrap.appendChild(noteInp);
 
         div.append(head, noteWrap);
@@ -962,6 +1160,7 @@
       }
 
       haptic('success');
+      spawnConfetti(['#2481cc', '#38bdf8', '#16a34a', '#facc15']);
       showToast(state.editingId ? 'Laporan diperbarui & dikirim.' : 'Laporan terkirim ke grup!');
       await refreshReports();
       resetFormToNew();
@@ -971,18 +1170,24 @@
     // ======================== LAPORAN LIST & DETAIL ========================
 
     async function refreshReports() {
-      const data = await api({ action: 'listReports' }, 'Memuat daftar...');
-      if (!data.ok) { showToast(data.error || 'Gagal refresh.'); return; }
-      state.reports = data.reports || [];
-      state.nextNoForm = data.next_no_form || state.nextNoForm;
-      if (!state.editingId) {
-        document.getElementById('f-no-form').value = state.nextNoForm;
-      }
-      populateMonthFilter();
-      renderList();
-      if (state.detailId) {
-        const found = state.reports.find((r) => r.id === state.detailId);
-        if (found) renderDetail(found);
+      const ico = document.getElementById('refresh-ico');
+      if (ico) ico.classList.add('spinning');
+      try {
+        const data = await api({ action: 'listReports' }, 'Memuat daftar...');
+        if (!data.ok) { showToast(data.error || 'Gagal refresh.'); return; }
+        state.reports = data.reports || [];
+        state.nextNoForm = data.next_no_form || state.nextNoForm;
+        if (!state.editingId) {
+          document.getElementById('f-no-form').value = state.nextNoForm;
+        }
+        populateMonthFilter();
+        renderList();
+        if (state.detailId) {
+          const found = state.reports.find((r) => r.id === state.detailId);
+          if (found) renderDetail(found);
+        }
+      } finally {
+        if (ico) ico.classList.remove('spinning');
       }
     }
 
@@ -1028,13 +1233,14 @@
       const box = document.getElementById('report-cards');
       box.innerHTML = '';
       if (!filtered.length) {
-        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:26px 14px;">Belum ada laporan pada filter ini.</div>`;
+        box.innerHTML = `<div class="card report-card" style="text-align:center;color:var(--muted);padding:26px 14px;cursor:default;">Belum ada laporan pada filter ini.</div>`;
         return;
       }
 
-      filtered.forEach((r) => {
+      filtered.forEach((r, idx) => {
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'card report-card';
+        card.style.setProperty('--i', Math.min(idx, 8));
         const stInfo = statusBadge(r.status);
         const restuChip = r.restu_status === 'APPROVED'
           ? `<span class="badge b-approved">Restu: Approved ✓</span>`
@@ -1184,7 +1390,7 @@
         if (r.status === 'PENDING') {
           const btnEd = document.createElement('button');
           btnEd.className = 'btn btn-ghost btn-sm';
-          btnEd.textContent = 'Edit (Sandi)';
+          btnEd.textContent = 'Edit (Password)';
           btnEd.addEventListener('click', () => openEditMode(r));
           secRow.appendChild(btnEd);
         }
@@ -1192,13 +1398,13 @@
       } else if (r.status === 'REVISI') {
         const btnEd = document.createElement('button');
         btnEd.className = 'btn btn-primary btn-block';
-        btnEd.textContent = 'Edit & Kirim Ulang (Sandi)';
+        btnEd.textContent = 'Edit & Kirim Ulang (Password)';
         btnEd.addEventListener('click', () => openEditMode(r));
         inner.appendChild(btnEd);
       } else if (r.status === 'APPROVED') {
         const btnPdf = document.createElement('button');
         btnPdf.className = 'btn btn-outline btn-block';
-        btnPdf.textContent = 'Kirim Ulang PDF ke DM Raka (Sandi)';
+        btnPdf.textContent = 'Kirim Ulang PDF ke DM Raka (Password)';
         btnPdf.addEventListener('click', () => doResendPdf(r));
         inner.appendChild(btnPdf);
       }
@@ -1217,6 +1423,7 @@
       if (res.pdf_warning) {
         showToast('Approved tersimpan, tapi PDF gagal: ' + res.pdf_warning);
       } else if (res.report.status === 'APPROVED') {
+        spawnConfetti(['#16a34a', '#22c55e', '#4ade80', '#facc15', '#2481cc']);
         showToast('APPROVED lengkap! PDF dikirim ke DM Raka.');
       } else {
         showToast('Approved sebagai ' + label + ' tersimpan.');
@@ -1292,7 +1499,40 @@
       });
     }
 
-    // ======================== UTILS ========================
+    // ======================== CONFETTI & UTILS ========================
+
+    function spawnConfetti(palette) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = palette || ['#2481cc', '#16a34a', '#f59e0b', '#ec4899', '#8b5cf6'];
+      const wrap = document.createElement('div');
+      wrap.className = 'confetti-layer';
+      const count = 28;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('span');
+        p.className = 'confetti-piece';
+        const size = 6 + Math.random() * 6;
+        const spreadX = (Math.random() - 0.5) * 240;
+        const peakY = -(130 + Math.random() * 190);
+        const rotEnd = (Math.random() * 640 - 320).toFixed(0);
+        p.style.width = size + 'px';
+        p.style.height = (Math.random() > 0.4 ? size : size * 0.55) + 'px';
+        p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        p.style.background = colors[i % colors.length];
+        p.style.left = (38 + Math.random() * 24) + '%';
+        p.style.top = '56%';
+        p.style.setProperty('--dx', spreadX.toFixed(0) + 'px');
+        p.style.setProperty('--dy', peakY.toFixed(0) + 'px');
+        p.style.setProperty('--dx2', (spreadX * 1.25).toFixed(0) + 'px');
+        p.style.setProperty('--dy2', (peakY + 230).toFixed(0) + 'px');
+        p.style.setProperty('--rot-mid', (Number(rotEnd) / 2).toFixed(0) + 'deg');
+        p.style.setProperty('--rot-end', rotEnd + 'deg');
+        p.style.setProperty('--dur', (0.8 + Math.random() * 0.45).toFixed(2) + 's');
+        p.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
+        wrap.appendChild(p);
+      }
+      document.body.appendChild(wrap);
+      setTimeout(() => wrap.remove(), 1450);
+    }
 
     function statusBadge(st) {
       if (st === 'APPROVED') return { cls: 'b-approved', label: 'APPROVED' };
@@ -1366,9 +1606,9 @@
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
-      t.classList.remove('hidden');
+      t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
     init();
