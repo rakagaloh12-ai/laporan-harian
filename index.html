@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Laporan Harian</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-secondary-bg-color, #f2f5f9);
+      --card: var(--tg-theme-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #111827);
+      --muted: var(--tg-theme-hint-color, #6b7280);
+      --border: #e5e7eb;
+      --primary: var(--tg-theme-button-color, #2481cc);
+      --primary-text: var(--tg-theme-button-text-color, #ffffff);
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.14);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.14);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.13);
+      --blue-bg: rgba(36, 129, 204, 0.13);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    body.dark {
+      --border: rgba(255, 255, 255, 0.12);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+    .app { max-width: 560px; margin: 0 auto; padding: 14px 14px 24px; }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    h1, h2, h3, p { margin: 0; }
+    .page-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    input[readonly] { background: rgba(128,128,128,0.08); }
+    .row2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 0 14px;
+      border-radius: 10px; border: 1px solid transparent;
+      font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: transparent; color: var(--primary); border-color: var(--primary); }
+    .btn-outline-red { background: transparent; color: var(--red); border-color: var(--red); }
+    .btn-ghost { background: rgba(128,128,128,0.1); color: var(--text); }
+    .btn-sm { min-height: 36px; font-size: 12.5px; padding: 0 10px; border-radius: 8px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row > * { flex: 1; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-pending { color: var(--amber); background: var(--amber-bg); }
+    .b-partial { color: var(--primary); background: var(--blue-bg); }
+    .b-approved { color: var(--green); background: var(--green-bg); }
+    .b-revisi { color: var(--red); background: var(--red-bg); }
+
+    /* Bottom Nav */
+    .bnav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 20;
+    }
+    .bnav button {
+      flex: 1; background: none; border: none; color: var(--muted);
+      padding: 10px 0 9px; font-size: 11.5px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      position: relative; cursor: pointer; font-family: inherit;
+    }
+    .bnav button.active { color: var(--primary); }
+    .nav-badge {
+      position: absolute; top: 5px; left: calc(50% + 10px);
+      background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+      min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Lock screen */
+    .lock-wrap { text-align: center; padding: 28px 18px; margin-top: 18px; }
+    .lock-ico {
+      width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .pw-box { position: relative; margin: 14px 0; text-align: left; }
+    .pw-eye {
+      position: absolute; right: 8px; top: 24px; background: none; border: none;
+      color: var(--muted); padding: 6px; cursor: pointer; font-size: 15px;
+    }
+
+    /* Task editor */
+    .task-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+      margin-bottom: 8px; background: rgba(128,128,128,0.03);
+    }
+    .task-head { display: flex; align-items: center; gap: 6px; }
+    .task-no { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 22px; text-align: center; }
+    .task-del {
+      min-width: 34px; min-height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--red); font-weight: 700; cursor: pointer;
+    }
+    .task-note { margin-top: 6px; padding-left: 28px; }
+    .task-note input { padding: 7px 10px; font-size: 12.5px; }
+    .btn-add-task {
+      width: 100%; border: 1.5px dashed var(--primary); background: var(--blue-bg);
+      color: var(--primary); border-radius: 10px; padding: 10px; font-weight: 600;
+      cursor: pointer; margin-top: 4px; font-family: inherit;
+    }
+    .jam-box {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(128,128,128,0.05); margin-top: 10px;
+    }
+    .alert-box {
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+      font-size: 12.5px; line-height: 1.4;
+    }
+    .alert-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(220,38,38,0.3); }
+    .alert-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(217,119,6,0.3); }
+    .alert-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,163,74,0.3); }
+
+    /* Filters & report cards */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 10px 0 8px; }
+    .pill {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; font-family: inherit;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .stats-bar {
+      display: flex; gap: 8px; font-size: 12px; color: var(--muted);
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .rc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .rc-title { font-size: 15px; font-weight: 700; }
+    .rc-meta { font-size: 12.5px; color: var(--muted); margin: 5px 0 8px; line-height: 1.4; }
+    .rc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    /* Detail view */
+    .detail-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tbl-wrap { overflow-x: auto; }
+    table.rep-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.rep-tbl th, table.rep-tbl td {
+      border: 1px solid var(--border); padding: 7px 6px; text-align: left; vertical-align: top;
+    }
+    table.rep-tbl th { background: rgba(128,128,128,0.08); text-align: center; font-size: 11px; }
+    table.rep-tbl td.c-no { text-align: center; width: 32px; }
+    table.rep-tbl td.c-time {
+      text-align: center; vertical-align: middle; font-weight: 700;
+      white-space: nowrap; font-size: 11.5px;
+    }
+    .sign-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .sign-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .sticky-actions {
+      position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom));
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 10px 14px; z-index: 15;
+    }
+    .sticky-actions-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Modal / Sheet */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-bg.center { align-items: center; padding: 14px; }
+    .sheet {
+      background: var(--card); width: 100%; max-width: 560px;
+      border-radius: 16px 16px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-bg.center .sheet { border-radius: 14px; }
+    .sheet-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+
+    /* Toast & Loader */
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; z-index: 100; max-width: 90%;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.22); text-align: center;
+    }
+    .loader-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.25);
+      display: flex; align-items: center; justify-content: center; z-index: 90;
+    }
+    .spinner-card {
+      background: var(--card); padding: 16px 22px; border-radius: 12px;
+      display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: var(--shadow);
+    }
+    .spin {
+      width: 18px; height: 18px; border: 2.5px solid var(--border);
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: sp 0.7s linear infinite;
+    }
+    @keyframes sp { to { transform: rotate(360deg); } }
+
+    /* Preview A4 card */
+    .a4-paper {
+      background: #fff; color: #111; border: 1px solid #d1d5db;
+      padding: 14px; border-radius: 6px; font-size: 11px;
+    }
+    .a4-paper table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .a4-paper th, .a4-paper td { border: 1px solid #333; padding: 4px 5px; }
+    .a4-paper th { background: #efefef; text-align: center; font-size: 9.5px; }
+    .a4-stamp {
+      display: inline-block; border: 1.5px solid #16a34a; background: #ecfdf5;
+      color: #16a34a; font-weight: 700; font-size: 9px; padding: 2px 8px; margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TAB 1: ISI LAPORAN -->
+    <section id="tab-isi" class="hidden">
+      <!-- Gate sandi -->
+      <div id="lock-view" class="card lock-wrap">
+        <div class="lock-ico">🔒</div>
+        <h2>Menu Isi Laporan</h2>
+        <p class="sub" style="margin-top:6px;">Masukkan sandi khusus untuk mengisi laporan harian (Raka Galoh S)</p>
+        <div class="pw-box">
+          <label class="label" for="pw-input">Kata Sandi</label>
+          <input id="pw-input" type="password" placeholder="Masukkan sandi..." autocomplete="current-password" />
+          <button type="button" class="pw-eye" id="pw-toggle" aria-label="Tampilkan sandi">👁</button>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-login">Masuk</button>
+        <p class="sub" style="margin-top:14px;">Atasan (Restu &amp; Wita) dapat langsung membuka tab <b>Laporan</b> tanpa sandi.</p>
+      </div>
+
+      <!-- Form Isi Laporan -->
+      <div id="form-view" class="hidden">
+        <div id="edit-banner" class="alert-box alert-amber hidden"></div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
+            <div>
+              <h2 style="font-size:16px;">KEGIATAN HARIAN</h2>
+              <p class="sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Kunci</button>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label class="label">Nama</label>
+            <input type="text" id="f-pelapor" readonly value="Raka Galoh Setyawan" />
+          </div>
+
+          <div class="row2">
+            <div>
+              <label class="label" for="f-no-form">No Form</label>
+              <input type="text" id="f-no-form" inputmode="numeric" placeholder="001" />
+            </div>
+            <div>
+              <label class="label" for="f-tanggal">Tanggal</label>
+              <input type="date" id="f-tanggal" />
+            </div>
+          </div>
+
+          <div class="jam-box">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;" id="jam-display">Jam Kerja: 06:30 - 17:00 WIB</div>
+              <div class="sub">Hari biasa otomatis 06:30 - 17:00 WIB</div>
+            </div>
+            <span class="badge b-approved hidden" id="jam-fri-badge">Otomatis Jumat</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-jam">Ubah</button>
+          </div>
+          <div id="jam-custom-wrap" class="row2 hidden" style="margin-top:8px;">
+            <div>
+              <label class="label" for="f-jam-mulai">Jam Awal</label>
+              <input type="time" id="f-jam-mulai" value="06:30" />
+            </div>
+            <div>
+              <label class="label" for="f-jam-selesai">Jam Selesai</label>
+              <input type="time" id="f-jam-selesai" value="17:00" />
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:12px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-load-tpl">Template Rutin</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-copy-prev">Salin Kemarin</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-tpl">Atur</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="font-size:15px;">Daftar Tugas</h3>
+            <span class="sub" id="task-count-label">0 tugas</span>
+          </div>
+          <div id="task-list"></div>
+          <button type="button" class="btn-add-task" id="btn-add-task">+ Tambah Tugas</button>
+        </div>
+
+        <div class="card">
+          <label class="label" for="f-catatan-umum">Catatan (Opsional)</label>
+          <textarea id="f-catatan-umum" rows="2" placeholder="Tulis catatan tambahan jika ada..."></textarea>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-outline" id="btn-preview-pdf">Preview PDF</button>
+          <button type="button" class="btn btn-primary" id="btn-submit">Simpan &amp; Kirim</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block hidden" id="btn-cancel-edit">Batal Edit</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAFTAR LAPORAN -->
+    <section id="tab-laporan">
+      <div id="list-view">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h1 class="page-title" style="margin:0;">Daftar Laporan Harian</h1>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh">Muat Ulang</button>
+        </div>
+
+        <div class="card" style="padding:10px 12px;">
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="q-search" placeholder="Cari No Form atau tanggal..." style="flex:1.4;" />
+            <select id="q-month" style="flex:1;"></select>
+          </div>
+          <div class="pills" id="status-pills">
+            <button type="button" class="pill active" data-st="ALL">Semua</button>
+            <button type="button" class="pill" data-st="PENDING_ANY">Pending</button>
+            <button type="button" class="pill" data-st="APPROVED">Approved</button>
+            <button type="button" class="pill" data-st="REVISI">Revisi</button>
+          </div>
+          <div class="stats-bar" id="stats-bar"></div>
+        </div>
+
+        <div id="report-cards"></div>
+      </div>
+
+      <!-- DETAIL LAPORAN -->
+      <div id="detail-view" class="hidden">
+        <div class="detail-head">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back-list">← Kembali</button>
+          <div id="d-title" style="font-weight:700;font-size:14.5px;flex:1;text-align:center;"></div>
+          <span id="d-status-badge" class="badge b-pending">PENDING</span>
+        </div>
+
+        <div id="d-revisi-alert" class="alert-box alert-red hidden"></div>
+        <div id="d-pdf-alert" class="alert-box alert-amber hidden"></div>
+
+        <div class="card">
+          <h2 style="font-size:15.5px;">KEGIATAN HARIAN</h2>
+          <p class="sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</p>
+          <p class="sub" style="margin-top:6px;" id="d-meta"></p>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div class="tbl-wrap">
+            <table class="rep-tbl">
+              <thead>
+                <tr>
+                  <th style="width:32px;">NO</th>
+                  <th>DESKRIPSI TUGAS</th>
+                  <th style="width:88px;">WAKTU</th>
+                  <th style="width:92px;">CATATAN</th>
+                </tr>
+              </thead>
+              <tbody id="d-tbody"></tbody>
+            </table>
+          </div>
+          <div id="d-note-wrap" class="hidden" style="margin-top:10px;font-size:12.5px;padding:8px;background:rgba(128,128,128,0.06);border-radius:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14.5px;margin-bottom:6px;">Status Approval</h3>
+          <div id="d-sign-list"></div>
+        </div>
+
+        <div style="height:105px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- STICKY DETAIL ACTION BAR -->
+  <div id="detail-actions" class="sticky-actions hidden">
+    <div class="sticky-actions-inner" id="detail-actions-inner"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button type="button" id="nav-isi">
+      <span style="font-size:18px;">🔒</span>
+      <span>Isi Laporan</span>
+    </button>
+    <button type="button" id="nav-laporan" class="active">
+      <span style="font-size:18px;">📋</span>
+      <span>Laporan</span>
+      <span class="nav-badge hidden" id="pending-badge">0</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: REVISI -->
+  <div id="modal-revisi" class="modal-bg hidden">
+    <div class="sheet">
+      <h3 class="sheet-title">Minta Revisi</h3>
+      <div style="margin-bottom:10px;">
+        <label class="label">Siapa yang meminta revisi?</label>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" id="rev-who-restu">M Restu A</button>
+          <button type="button" class="btn btn-outline btn-sm" id="rev-who-wita">Wiwi Juwita</button>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="label" for="rev-note">Alasan Revisi *</label>
+        <textarea id="rev-note" rows="3" maxlength="300" placeholder="Jelaskan bagian yang perlu diperbaiki..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="btn-rev-cancel">Batal</button>
+        <button type="button" class="btn btn-outline-red" id="btn-rev-send">Kirim Revisi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ATUR TEMPLATE RUTIN -->
+  <div id="modal-tpl" class="modal-bg hidden">
+    <div class="sheet">
+      <h3 class="sheet-title">Atur Template Rutin</h3>
+      <p class="sub" style="margin-bottom:8px;">Tulis 1 tugas per baris. Perubahan berlaku untuk semua input baru berikutnya.</p>
+      <textarea id="tpl-textarea" rows="11" style="margin-bottom:10px;"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="btn-tpl-cancel">Batal</button>
+        <button type="button" class="btn btn-primary" id="btn-tpl-save">Simpan Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PREVIEW PDF -->
+  <div id="modal-preview" class="modal-bg center hidden">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="sheet-title" style="margin:0;">Preview Tampilan PDF A4</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-preview-close">Tutup</button>
+      </div>
+      <div id="preview-container"></div>
+    </div>
+  </div>
+
+  <!-- LOADER & TOAST -->
+  <div id="loader" class="loader-bg hidden">
+    <div class="spinner-card"><div class="spin"></div><span id="loader-txt">Memuat...</span></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyuIealaAjkIRVVM5rc0luKaeRWCJFazaFqUSAWeMCtgL8AVxEEOQ55T3zzqFzMv-I/exec';
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      applyTheme();
+      tg.onEvent('themeChanged', applyTheme);
+      tg.BackButton.onClick(() => {
+        if (!document.getElementById('detail-view').classList.contains('hidden')) {
+          closeDetail();
+        }
+      });
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.body.classList.add('dark');
+    }
+
+    function applyTheme() {
+      if (!tg) return;
+      document.body.classList.toggle('dark', tg.colorScheme === 'dark');
+    }
+
+    const state = {
+      token: sessionStorage.getItem('lh_token') || '',
+      reports: [],
+      template: [],
+      nextNoForm: '001',
+      activeTab: 'laporan',
+      statusFilter: 'ALL',
+      monthFilter: 'ALL',
+      detailId: null,
+      editingId: null,
+      tasks: [],
+      customJamOpen: false,
+      revisiApprover: 'restu',
+      clientReqId: newReqId(),
+      pendingActionAfterLogin: null
+    };
+
+    function newReqId() {
+      return 'REQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    // ======================== API ========================
+
+    async function api(payload, loadMsg) {
+      if (loadMsg) showLoader(loadMsg);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok && data.code === 'UNAUTHORIZED') {
+          state.token = '';
+          sessionStorage.removeItem('lh_token');
+          syncAuthUI();
+        }
+        return data;
+      } catch (e) {
+        return { ok: false, error: 'Gagal terhubung ke server. Cek koneksi internet.' };
+      } finally {
+        if (loadMsg) hideLoader();
+      }
+    }
+
+    // ======================== INIT ========================
+
+    async function init() {
+      const today = todayWib();
+      document.getElementById('f-tanggal').value = today;
+      syncHoursFromDate(false);
+      bindEvents();
+
+      const data = await api({ action: 'bootstrap' }, 'Memuat laporan...');
+      if (!data.ok) {
+        showToast(data.error || 'Gagal memuat data.');
+        return;
+      }
+      state.reports = data.reports || [];
+      state.template = data.template || [];
+      state.nextNoForm = data.next_no_form || '001';
+      document.getElementById('f-no-form').value = state.nextNoForm;
+      loadTemplateIntoForm(false);
+
+      if (state.token) {
+        const chk = await api({ action: 'checkAuth', token: state.token });
+        if (!chk.ok) {
+          state.token = '';
+          sessionStorage.removeItem('lh_token');
+        }
+      }
+      syncAuthUI();
+      populateMonthFilter();
+      renderList();
+    }
+
+    function bindEvents() {
+      document.getElementById('nav-isi').addEventListener('click', () => switchTab('isi'));
+      document.getElementById('nav-laporan').addEventListener('click', () => switchTab('laporan'));
+
+      document.getElementById('pw-toggle').addEventListener('click', () => {
+        const el = document.getElementById('pw-input');
+        el.type = el.type === 'password' ? 'text' : 'password';
+      });
+      document.getElementById('btn-login').addEventListener('click', handleLogin);
+      document.getElementById('pw-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLogin();
+      });
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        state.token = '';
+        sessionStorage.removeItem('lh_token');
+        syncAuthUI();
+        showToast('Menu Isi Laporan dikunci.');
+      });
+
+      document.getElementById('f-tanggal').addEventListener('change', () => syncHoursFromDate(true));
+      document.getElementById('btn-toggle-jam').addEventListener('click', () => {
+        state.customJamOpen = !state.customJamOpen;
+        document.getElementById('jam-custom-wrap').classList.toggle('hidden', !state.customJamOpen);
+      });
+      document.getElementById('f-jam-mulai').addEventListener('change', updateJamBanner);
+      document.getElementById('f-jam-selesai').addEventListener('change', updateJamBanner);
+
+      document.getElementById('btn-load-tpl').addEventListener('click', () => loadTemplateIntoForm(true));
+      document.getElementById('btn-copy-prev').addEventListener('click', copyPreviousReport);
+      document.getElementById('btn-edit-tpl').addEventListener('click', openTemplateModal);
+      document.getElementById('btn-add-task').addEventListener('click', () => {
+        state.tasks.push({ tugas: '', catatan: '' });
+        renderTasks();
+        const inputs = document.querySelectorAll('#task-list input.task-txt');
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+
+      document.getElementById('btn-preview-pdf').addEventListener('click', openPreviewModal);
+      document.getElementById('btn-preview-close').addEventListener('click', () => {
+        document.getElementById('modal-preview').classList.add('hidden');
+      });
+      document.getElementById('btn-submit').addEventListener('click', handleSubmit);
+      document.getElementById('btn-cancel-edit').addEventListener('click', resetFormToNew);
+
+      document.getElementById('btn-refresh').addEventListener('click', refreshReports);
+      document.getElementById('q-search').addEventListener('input', renderList);
+      document.getElementById('q-month').addEventListener('change', (e) => {
+        state.monthFilter = e.target.value;
+        renderList();
+      });
+      document.querySelectorAll('#status-pills .pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#status-pills .pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.statusFilter = btn.dataset.st;
+          renderList();
+        });
+      });
+
+      document.getElementById('btn-back-list').addEventListener('click', closeDetail);
+
+      // Modal Revisi
+      document.getElementById('rev-who-restu').addEventListener('click', () => setRevisiWho('restu'));
+      document.getElementById('rev-who-wita').addEventListener('click', () => setRevisiWho('wita'));
+      document.getElementById('btn-rev-cancel').addEventListener('click', () => {
+        document.getElementById('modal-revisi').classList.add('hidden');
+      });
+      document.getElementById('btn-rev-send').addEventListener('click', submitRevision);
+
+      // Modal Template
+      document.getElementById('btn-tpl-cancel').addEventListener('click', () => {
+        document.getElementById('modal-tpl').classList.add('hidden');
+      });
+      document.getElementById('btn-tpl-save').addEventListener('click', saveTemplate);
+    }
+
+    // ======================== NAV & AUTH ========================
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('tab-isi').classList.toggle('hidden', tab !== 'isi');
+      document.getElementById('tab-laporan').classList.toggle('hidden', tab !== 'laporan');
+      document.getElementById('nav-isi').classList.toggle('active', tab === 'isi');
+      document.getElementById('nav-laporan').classList.toggle('active', tab === 'laporan');
+      if (tab === 'isi') {
+        document.getElementById('detail-actions').classList.add('hidden');
+        if (tg) tg.BackButton.hide();
+      } else if (state.detailId) {
+        document.getElementById('detail-actions').classList.remove('hidden');
+        if (tg) tg.BackButton.show();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function syncAuthUI() {
+      const authed = Boolean(state.token);
+      document.getElementById('lock-view').classList.toggle('hidden', authed);
+      document.getElementById('form-view').classList.toggle('hidden', !authed);
+    }
+
+    async function handleLogin() {
+      const pw = document.getElementById('pw-input').value;
+      if (!pw) { showToast('Masukkan sandi dulu.'); return; }
+      const data = await api({ action: 'login', password: pw }, 'Memverifikasi...');
+      if (!data.ok) {
+        showToast(data.error || 'Sandi salah.');
+        haptic('error');
+        return;
+      }
+      state.token = data.token;
+      sessionStorage.setItem('lh_token', data.token);
+      document.getElementById('pw-input').value = '';
+      syncAuthUI();
+      haptic('success');
+
+      if (typeof state.pendingActionAfterLogin === 'function') {
+        const fn = state.pendingActionAfterLogin;
+        state.pendingActionAfterLogin = null;
+        fn();
+      }
+    }
+
+    function ensureAuthThen(fn) {
+      if (state.token) {
+        fn();
+      } else {
+        state.pendingActionAfterLogin = fn;
+        switchTab('isi');
+        showToast('Masukkan sandi dulu untuk melanjutkan.');
+      }
+    }
+
+    // ======================== FORM & TEMPLATE ========================
+
+    function syncHoursFromDate(overwriteCustom) {
+      const ymd = document.getElementById('f-tanggal').value || todayWib();
+      const info = getDayInfo(ymd);
+      const jamMulaiEl = document.getElementById('f-jam-mulai');
+      const jamSelesaiEl = document.getElementById('f-jam-selesai');
+      if (overwriteCustom || !state.customJamOpen) {
+        jamMulaiEl.value = '06:30';
+        jamSelesaiEl.value = info.isFriday ? '18:00' : '17:00';
+      }
+      updateJamBanner();
+    }
+
+    function updateJamBanner() {
+      const ymd = document.getElementById('f-tanggal').value || todayWib();
+      const info = getDayInfo(ymd);
+      const m = document.getElementById('f-jam-mulai').value || '06:30';
+      const s = document.getElementById('f-jam-selesai').value || (info.isFriday ? '18:00' : '17:00');
+      document.getElementById('jam-display').textContent = 'Jam Kerja: ' + m + ' - ' + s + ' WIB';
+      document.getElementById('jam-fri-badge').classList.toggle('hidden', !(info.isFriday && s === '18:00'));
+    }
+
+    function loadTemplateIntoForm(askToast) {
+      state.tasks = state.template.map((t) => ({ tugas: t, catatan: '' }));
+      renderTasks();
+      if (askToast) showToast('Template rutin dimuat.');
+    }
+
+    function copyPreviousReport() {
+      if (!state.reports.length) {
+        showToast('Belum ada laporan sebelumnya.');
+        return;
+      }
+      const latest = state.reports[0];
+      state.tasks = (latest.tasks || []).map((t) => ({ tugas: t.tugas, catatan: '' }));
+      renderTasks();
+      showToast('Disalin dari No Form ' + latest.no_form);
+    }
+
+    function renderTasks() {
+      const box = document.getElementById('task-list');
+      box.innerHTML = '';
+      state.tasks.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'task-item';
+
+        const head = document.createElement('div');
+        head.className = 'task-head';
+
+        const no = document.createElement('div');
+        no.className = 'task-no';
+        no.textContent = (idx + 1) + '.';
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'task-txt';
+        inp.value = item.tugas;
+        inp.placeholder = 'Deskripsi tugas...';
+        inp.addEventListener('input', (e) => { state.tasks[idx].tugas = e.target.value; });
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'task-del';
+        del.textContent = '×';
+        del.addEventListener('click', () => {
+          state.tasks.splice(idx, 1);
+          renderTasks();
+        });
+
+        head.append(no, inp, del);
+
+        const noteWrap = document.createElement('div');
+        noteWrap.className = 'task-note';
+        const noteInp = document.createElement('input');
+        noteInp.type = 'text';
+        noteInp.value = item.catatan || '';
+        noteInp.placeholder = 'Catatan baris (opsional)';
+        noteInp.addEventListener('input', (e) => { state.tasks[idx].catatan = e.target.value; });
+        noteWrap.appendChild(noteInp);
+
+        div.append(head, noteWrap);
+        box.appendChild(div);
+      });
+      document.getElementById('task-count-label').textContent = state.tasks.length + ' tugas';
+    }
+
+    function openTemplateModal() {
+      document.getElementById('tpl-textarea').value = state.template.join('\n');
+      document.getElementById('modal-tpl').classList.remove('hidden');
+    }
+
+    async function saveTemplate() {
+      const lines = document.getElementById('tpl-textarea').value
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!lines.length) { showToast('Minimal 1 baris tugas.'); return; }
+      const res = await api({ action: 'saveTemplate', token: state.token, template: lines }, 'Menyimpan template...');
+      if (!res.ok) { showToast(res.error || 'Gagal simpan template.'); return; }
+      state.template = res.template;
+      document.getElementById('modal-tpl').classList.add('hidden');
+      showToast('Template rutin diperbarui.');
+      haptic('success');
+    }
+
+    function openPreviewModal() {
+      const tasks = state.tasks.filter((t) => t.tugas.trim());
+      if (!tasks.length) { showToast('Isi minimal 1 tugas dulu.'); return; }
+      const tanggal = document.getElementById('f-tanggal').value || todayWib();
+      const noForm = (document.getElementById('f-no-form').value || state.nextNoForm).padStart(3, '0');
+      const jm = document.getElementById('f-jam-mulai').value || '06:30';
+      const js = document.getElementById('f-jam-selesai').value || '17:00';
+      const cat = document.getElementById('f-catatan-umum').value.trim();
+
+      const rows = tasks.map((t, i) => {
+        const tc = i === 0
+          ? `<td rowspan="${tasks.length}" style="text-align:center;vertical-align:middle;font-weight:700;white-space:nowrap;">${esc(jm)} WIB</td>` +
+            `<td rowspan="${tasks.length}" style="text-align:center;vertical-align:middle;font-weight:700;white-space:nowrap;">${esc(js)} WIB</td>`
+          : '';
+        return `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(t.tugas)}</td>${tc}<td>${esc(t.catatan || '')}</td></tr>`;
+      }).join('');
+
+      document.getElementById('preview-container').innerHTML = `
+        <div class="a4-paper">
+          <div style="text-align:center;font-weight:700;font-size:13.5px;">KEGIATAN HARIAN</div>
+          <div style="text-align:center;font-weight:700;font-size:9.5px;margin-bottom:8px;">PT PREMIER BOGA NUSANTARA &amp; PT PULAU JAYA MANDIRI</div>
+          <div style="font-size:10px;line-height:1.5;">
+            <b>NAMA :</b> Raka Galoh Setyawan<br>
+            <b>NO FORM :</b> ${esc(noForm)}<br>
+            <b>TANGGAL :</b> ${esc(formatTanggalIndo(tanggal))}
+          </div>
+          <table>
+            <thead>
+              <tr><th>NO</th><th>DESKRIPSI TUGAS</th><th>WAKTU AWAL</th><th>WAKTU SELESAI</th><th>CATATAN</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          ${cat ? `<div style="border:1px solid #999;padding:5px;margin-top:8px;font-size:9.5px;"><b>Catatan:</b> ${esc(cat)}</div>` : ''}
+          <table>
+            <thead><tr><th>Dibuat Oleh</th><th>Diperiksa Oleh</th><th>Disetujui Oleh</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;width:33.3%;"><div class="a4-stamp">TERKIRIM</div><br><b>Raka Galoh S</b></td>
+                <td style="text-align:center;width:33.3%;"><div style="font-size:9px;color:#777;margin:6px 0;">Menunggu</div><b>M Restu A</b></td>
+                <td style="text-align:center;width:33.3%;"><div style="font-size:9px;color:#777;margin:6px 0;">Menunggu</div><b>Wiwi Juwita</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`;
+      document.getElementById('modal-preview').classList.remove('hidden');
+    }
+
+    function resetFormToNew() {
+      state.editingId = null;
+      state.clientReqId = newReqId();
+      state.customJamOpen = false;
+      document.getElementById('jam-custom-wrap').classList.add('hidden');
+      document.getElementById('edit-banner').classList.add('hidden');
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('f-no-form').readOnly = false;
+      document.getElementById('f-no-form').value = state.nextNoForm;
+      document.getElementById('f-tanggal').value = todayWib();
+      document.getElementById('f-catatan-umum').value = '';
+      document.getElementById('btn-submit').textContent = 'Simpan & Kirim';
+      syncHoursFromDate(true);
+      loadTemplateIntoForm(false);
+    }
+
+    function openEditMode(report) {
+      ensureAuthThen(() => {
+        state.editingId = report.id;
+        state.customJamOpen = true;
+        document.getElementById('f-no-form').value = report.no_form;
+        document.getElementById('f-no-form').readOnly = true;
+        document.getElementById('f-tanggal').value = report.tanggal;
+        document.getElementById('f-jam-mulai').value = report.jam_mulai;
+        document.getElementById('f-jam-selesai').value = report.jam_selesai;
+        document.getElementById('jam-custom-wrap').classList.remove('hidden');
+        document.getElementById('f-catatan-umum').value = report.catatan_umum || '';
+        state.tasks = (report.tasks || []).map((t) => ({ tugas: t.tugas, catatan: t.catatan || '' }));
+        renderTasks();
+        updateJamBanner();
+
+        const banner = document.getElementById('edit-banner');
+        banner.className = 'alert-box ' + (report.status === 'REVISI' ? 'alert-red' : 'alert-amber');
+        banner.innerHTML = report.status === 'REVISI'
+          ? `<b>MODE REVISI No Form ${esc(report.no_form)}</b><br>Dari ${esc(report.revisi_by)}: ${esc(report.revisi_note)}`
+          : `<b>MODE EDIT No Form ${esc(report.no_form)}</b> (masih 0/2 approve)`;
+        banner.classList.remove('hidden');
+
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        document.getElementById('btn-submit').textContent = report.status === 'REVISI' ? 'Kirim Ulang Revisi' : 'Simpan Perubahan';
+        closeDetail();
+        switchTab('isi');
+      });
+    }
+
+    async function handleSubmit() {
+      const tanggal = document.getElementById('f-tanggal').value;
+      const noForm = document.getElementById('f-no-form').value.trim();
+      const jamMulai = document.getElementById('f-jam-mulai').value;
+      const jamSelesai = document.getElementById('f-jam-selesai').value;
+      const catatanUmum = document.getElementById('f-catatan-umum').value.trim();
+      const tasks = state.tasks.filter((t) => t.tugas.trim());
+
+      if (!tanggal) { showToast('Pilih tanggal dulu.'); return; }
+      if (!tasks.length) { showToast('Isi minimal 1 tugas.'); return; }
+
+      if (!state.editingId) {
+        const dup = state.reports.find((r) => r.tanggal === tanggal);
+        if (dup) {
+          const ok = await askConfirm(
+            `Laporan tanggal ${formatTanggalIndo(tanggal)} sudah ada (No Form ${dup.no_form}). Tetap buat laporan baru?`
+          );
+          if (!ok) return;
+        }
+      }
+
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true;
+
+      const payload = state.editingId
+        ? {
+            action: 'updateReport', token: state.token, id: state.editingId,
+            tanggal, jam_mulai: jamMulai, jam_selesai: jamSelesai, tasks, catatan_umum: catatanUmum
+          }
+        : {
+            action: 'submitReport', token: state.token, client_req_id: state.clientReqId,
+            no_form: noForm, tanggal, jam_mulai: jamMulai, jam_selesai: jamSelesai, tasks, catatan_umum: catatanUmum
+          };
+
+      const res = await api(payload, state.editingId ? 'Menyimpan perubahan...' : 'Mengirim ke grup...');
+      btn.disabled = false;
+
+      if (!res.ok) {
+        showToast(res.error || 'Gagal menyimpan laporan.');
+        haptic('error');
+        return;
+      }
+
+      haptic('success');
+      showToast(state.editingId ? 'Laporan diperbarui & dikirim.' : 'Laporan terkirim ke grup!');
+      await refreshReports();
+      resetFormToNew();
+      switchTab('laporan');
+    }
+
+    // ======================== LAPORAN LIST & DETAIL ========================
+
+    async function refreshReports() {
+      const data = await api({ action: 'listReports' }, 'Memuat daftar...');
+      if (!data.ok) { showToast(data.error || 'Gagal refresh.'); return; }
+      state.reports = data.reports || [];
+      state.nextNoForm = data.next_no_form || state.nextNoForm;
+      if (!state.editingId) {
+        document.getElementById('f-no-form').value = state.nextNoForm;
+      }
+      populateMonthFilter();
+      renderList();
+      if (state.detailId) {
+        const found = state.reports.find((r) => r.id === state.detailId);
+        if (found) renderDetail(found);
+      }
+    }
+
+    function populateMonthFilter() {
+      const sel = document.getElementById('q-month');
+      const months = [];
+      state.reports.forEach((r) => {
+        const ym = (r.tanggal || '').slice(0, 7);
+        if (ym && !months.includes(ym)) months.push(ym);
+      });
+      months.sort().reverse();
+      sel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
+        months.map((ym) => `<option value="${ym}">${formatBulanIndo(ym)}</option>`).join('');
+      sel.value = months.includes(state.monthFilter) ? state.monthFilter : 'ALL';
+      state.monthFilter = sel.value;
+    }
+
+    function renderList() {
+      const q = document.getElementById('q-search').value.trim().toLowerCase();
+      const pendingAll = state.reports.filter((r) => r.status === 'PENDING' || r.status === 'PARTIAL').length;
+      const badge = document.getElementById('pending-badge');
+      badge.textContent = String(pendingAll);
+      badge.classList.toggle('hidden', pendingAll === 0);
+
+      const inMonth = state.reports.filter((r) => state.monthFilter === 'ALL' || (r.tanggal || '').startsWith(state.monthFilter));
+      const cApp = inMonth.filter((r) => r.status === 'APPROVED').length;
+      const cPen = inMonth.filter((r) => r.status === 'PENDING' || r.status === 'PARTIAL').length;
+      const cRev = inMonth.filter((r) => r.status === 'REVISI').length;
+      document.getElementById('stats-bar').innerHTML =
+        `<span><b>${cApp}</b> Approved</span> · <span><b>${cPen}</b> Pending</span> · <span><b>${cRev}</b> Revisi</span>`;
+
+      const filtered = inMonth.filter((r) => {
+        if (state.statusFilter === 'PENDING_ANY' && r.status !== 'PENDING' && r.status !== 'PARTIAL') return false;
+        if (state.statusFilter === 'APPROVED' && r.status !== 'APPROVED') return false;
+        if (state.statusFilter === 'REVISI' && r.status !== 'REVISI') return false;
+        if (q) {
+          const hay = (r.no_form + ' ' + formatTanggalIndo(r.tanggal) + ' ' + r.tanggal).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const box = document.getElementById('report-cards');
+      box.innerHTML = '';
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:26px 14px;">Belum ada laporan pada filter ini.</div>`;
+        return;
+      }
+
+      filtered.forEach((r) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const stInfo = statusBadge(r.status);
+        const restuChip = r.restu_status === 'APPROVED'
+          ? `<span class="badge b-approved">Restu: Approved ✓</span>`
+          : `<span class="badge b-pending">Restu: Menunggu</span>`;
+        const witaChip = r.wita_status === 'APPROVED'
+          ? `<span class="badge b-approved">Wita: Approved ✓</span>`
+          : `<span class="badge b-pending">Wita: Menunggu</span>`;
+
+        const footHtml = r.status === 'APPROVED'
+          ? `<div style="font-size:12px;color:${r.pdf_sent === 'TRUE' ? 'var(--primary)' : 'var(--amber)'};font-weight:600;margin-top:4px;">
+               ${r.pdf_sent === 'TRUE' ? '✈ PDF terkirim ke chat pribadi Raka' : '⚠ PDF belum terkirim (buka detail untuk kirim ulang)'}
+             </div>`
+          : `<button type="button" class="btn ${r.status === 'PENDING' ? 'btn-primary' : 'btn-outline'} btn-block btn-sm" style="margin-top:4px;">
+               ${r.status === 'REVISI' ? 'Lihat Catatan Revisi' : 'Lihat & Approve'}
+             </button>`;
+
+        card.innerHTML = `
+          <div class="rc-top">
+            <div class="rc-title">No Form: ${esc(r.no_form)}</div>
+            <span class="badge ${stInfo.cls}">${stInfo.label}</span>
+          </div>
+          <div class="rc-meta">
+            📅 ${esc(formatTanggalIndo(r.tanggal))} · ${esc(r.jam_mulai)} - ${esc(r.jam_selesai)} WIB<br>
+            Pelapor: <b>${esc(r.pelapor)}</b>
+          </div>
+          <div class="rc-chips">${restuChip}${witaChip}</div>
+          ${r.status === 'REVISI' && r.revisi_note ? `<div class="alert-box alert-red" style="margin:0 0 8px 0;padding:7px 9px;"><b>${esc(r.revisi_by)}:</b> ${esc(r.revisi_note)}</div>` : ''}
+          ${footHtml}
+        `;
+        card.addEventListener('click', () => openDetail(r.id));
+        box.appendChild(card);
+      });
+    }
+
+    function openDetail(id) {
+      const r = state.reports.find((x) => x.id === id);
+      if (!r) return;
+      state.detailId = id;
+      document.getElementById('list-view').classList.add('hidden');
+      document.getElementById('detail-view').classList.remove('hidden');
+      document.getElementById('detail-actions').classList.remove('hidden');
+      if (tg) tg.BackButton.show();
+      renderDetail(r);
+      window.scrollTo(0, 0);
+    }
+
+    function closeDetail() {
+      state.detailId = null;
+      document.getElementById('detail-view').classList.add('hidden');
+      document.getElementById('detail-actions').classList.add('hidden');
+      document.getElementById('list-view').classList.remove('hidden');
+      if (tg) tg.BackButton.hide();
+    }
+
+    function renderDetail(r) {
+      const stInfo = statusBadge(r.status);
+      document.getElementById('d-title').textContent = 'Form ' + r.no_form + ' · ' + formatShortDate(r.tanggal);
+      const b = document.getElementById('d-status-badge');
+      b.className = 'badge ' + stInfo.cls;
+      b.textContent = stInfo.label;
+
+      document.getElementById('d-meta').innerHTML =
+        `Pelapor: <b>${esc(r.pelapor)}</b> · ${esc(formatTanggalIndo(r.tanggal))}`;
+
+      const revBox = document.getElementById('d-revisi-alert');
+      if (r.status === 'REVISI') {
+        revBox.innerHTML = `<b>Diminta revisi oleh ${esc(r.revisi_by)}</b> (${esc(r.revisi_at)})<br>${esc(r.revisi_note)}`;
+        revBox.classList.remove('hidden');
+      } else {
+        revBox.classList.add('hidden');
+      }
+
+      const pdfBox = document.getElementById('d-pdf-alert');
+      if (r.status === 'APPROVED' && r.pdf_sent !== 'TRUE') {
+        pdfBox.textContent = 'Approval sudah tersimpan, tapi PDF belum berhasil masuk ke Telegram Raka. Tekan Kirim Ulang PDF.';
+        pdfBox.classList.remove('hidden');
+      } else {
+        pdfBox.classList.add('hidden');
+      }
+
+      const tasks = r.tasks || [];
+      const tbody = document.getElementById('d-tbody');
+      tbody.innerHTML = tasks.map((t, i) => {
+        const tc = i === 0
+          ? `<td class="c-time" rowspan="${tasks.length}">${esc(r.jam_mulai)} - ${esc(r.jam_selesai)}<br>WIB</td>`
+          : '';
+        return `<tr><td class="c-no">${i + 1}</td><td>${esc(t.tugas)}</td>${tc}<td>${esc(t.catatan || '')}</td></tr>`;
+      }).join('');
+
+      const noteWrap = document.getElementById('d-note-wrap');
+      if (r.catatan_umum) {
+        noteWrap.innerHTML = `<b>Catatan:</b> ${esc(r.catatan_umum)}`;
+        noteWrap.classList.remove('hidden');
+      } else {
+        noteWrap.classList.add('hidden');
+      }
+
+      document.getElementById('d-sign-list').innerHTML = `
+        <div class="sign-row">
+          <div><b>Dibuat Oleh · Raka Galoh S</b><div class="sub">${esc(r.sent_at_display || r.created_at)}</div></div>
+          <span class="badge b-approved">Dikirim</span>
+        </div>
+        <div class="sign-row">
+          <div><b>Diperiksa Oleh · M Restu A</b><div class="sub">${esc(r.restu_at || 'Belum approve')}</div></div>
+          <span class="badge ${r.restu_status === 'APPROVED' ? 'b-approved' : 'b-pending'}">
+            ${r.restu_status === 'APPROVED' ? 'Approved ✓' : 'Menunggu'}
+          </span>
+        </div>
+        <div class="sign-row">
+          <div><b>Disetujui Oleh · Wiwi Juwita</b><div class="sub">${esc(r.wita_at || 'Belum approve')}</div></div>
+          <span class="badge ${r.wita_status === 'APPROVED' ? 'b-approved' : 'b-pending'}">
+            ${r.wita_status === 'APPROVED' ? 'Approved ✓' : 'Menunggu'}
+          </span>
+        </div>
+      `;
+
+      const inner = document.getElementById('detail-actions-inner');
+      inner.innerHTML = '';
+
+      if (r.status === 'PENDING' || r.status === 'PARTIAL') {
+        const approveRow = document.createElement('div');
+        approveRow.className = 'btn-row';
+        if (r.restu_status !== 'APPROVED') {
+          const btnR = document.createElement('button');
+          btnR.className = 'btn btn-green btn-sm';
+          btnR.textContent = 'Approve Restu';
+          btnR.addEventListener('click', () => doApprove(r, 'restu', 'M Restu A'));
+          approveRow.appendChild(btnR);
+        }
+        if (r.wita_status !== 'APPROVED') {
+          const btnW = document.createElement('button');
+          btnW.className = 'btn btn-green btn-sm';
+          btnW.textContent = 'Approve Wita';
+          btnW.addEventListener('click', () => doApprove(r, 'wita', 'Wiwi Juwita'));
+          approveRow.appendChild(btnW);
+        }
+        inner.appendChild(approveRow);
+
+        const secRow = document.createElement('div');
+        secRow.className = 'btn-row';
+        const btnRev = document.createElement('button');
+        btnRev.className = 'btn btn-outline-red btn-sm';
+        btnRev.textContent = 'Minta Revisi';
+        btnRev.addEventListener('click', () => openRevisiModal(r));
+        secRow.appendChild(btnRev);
+
+        if (r.status === 'PENDING') {
+          const btnEd = document.createElement('button');
+          btnEd.className = 'btn btn-ghost btn-sm';
+          btnEd.textContent = 'Edit (Sandi)';
+          btnEd.addEventListener('click', () => openEditMode(r));
+          secRow.appendChild(btnEd);
+        }
+        inner.appendChild(secRow);
+      } else if (r.status === 'REVISI') {
+        const btnEd = document.createElement('button');
+        btnEd.className = 'btn btn-primary btn-block';
+        btnEd.textContent = 'Edit & Kirim Ulang (Sandi)';
+        btnEd.addEventListener('click', () => openEditMode(r));
+        inner.appendChild(btnEd);
+      } else if (r.status === 'APPROVED') {
+        const btnPdf = document.createElement('button');
+        btnPdf.className = 'btn btn-outline btn-block';
+        btnPdf.textContent = 'Kirim Ulang PDF ke DM Raka (Sandi)';
+        btnPdf.addEventListener('click', () => doResendPdf(r));
+        inner.appendChild(btnPdf);
+      }
+    }
+
+    async function doApprove(r, who, label) {
+      const ok = await askConfirm(`Approve laporan No Form ${r.no_form} sebagai ${label}?`);
+      if (!ok) return;
+      const res = await api({ action: 'approveReport', id: r.id, approver: who }, 'Menyimpan approval...');
+      if (!res.ok) {
+        showToast(res.error || 'Gagal approve.');
+        haptic('error');
+        return;
+      }
+      haptic('success');
+      if (res.pdf_warning) {
+        showToast('Approved tersimpan, tapi PDF gagal: ' + res.pdf_warning);
+      } else if (res.report.status === 'APPROVED') {
+        showToast('APPROVED lengkap! PDF dikirim ke DM Raka.');
+      } else {
+        showToast('Approved sebagai ' + label + ' tersimpan.');
+      }
+      await refreshReports();
+    }
+
+    function openRevisiModal(r) {
+      state.revisiApprover = r.restu_status !== 'APPROVED' ? 'restu' : 'wita';
+      setRevisiWho(state.revisiApprover);
+      document.getElementById('rev-note').value = '';
+      document.getElementById('modal-revisi').classList.remove('hidden');
+    }
+
+    function setRevisiWho(who) {
+      state.revisiApprover = who;
+      document.getElementById('rev-who-restu').className = 'btn btn-sm ' + (who === 'restu' ? 'btn-primary' : 'btn-outline');
+      document.getElementById('rev-who-wita').className = 'btn btn-sm ' + (who === 'wita' ? 'btn-primary' : 'btn-outline');
+    }
+
+    async function submitRevision() {
+      const note = document.getElementById('rev-note').value.trim();
+      if (note.length < 5) { showToast('Isi alasan revisi minimal 5 karakter.'); return; }
+      const res = await api({
+        action: 'requestRevision',
+        id: state.detailId,
+        approver: state.revisiApprover,
+        note
+      }, 'Mengirim revisi...');
+      if (!res.ok) {
+        showToast(res.error || 'Gagal kirim revisi.');
+        haptic('error');
+        return;
+      }
+      document.getElementById('modal-revisi').classList.add('hidden');
+      haptic('success');
+      showToast('Permintaan revisi dikirim ke grup.');
+      await refreshReports();
+    }
+
+    function doResendPdf(r) {
+      ensureAuthThen(async () => {
+        const res = await api({ action: 'resendPdf', token: state.token, id: r.id }, 'Membuat & mengirim PDF...');
+        if (!res.ok) {
+          showToast(res.error || 'Gagal kirim ulang PDF.');
+          haptic('error');
+          return;
+        }
+        haptic('success');
+        showToast('PDF berhasil dikirim ulang ke DM Raka!');
+        await refreshReports();
+      });
+    }
+
+    // ======================== UTILS ========================
+
+    function statusBadge(st) {
+      if (st === 'APPROVED') return { cls: 'b-approved', label: 'APPROVED' };
+      if (st === 'PARTIAL') return { cls: 'b-partial', label: '1/2 APPROVE' };
+      if (st === 'REVISI') return { cls: 'b-revisi', label: 'REVISI' };
+      return { cls: 'b-pending', label: 'PENDING' };
+    }
+
+    function todayWib() {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+    }
+
+    function getDayInfo(ymd) {
+      const p = String(ymd || '').split('-').map(Number);
+      const dow = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+      return { dow, isFriday: dow === 5 };
+    }
+
+    function formatTanggalIndo(ymd) {
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const p = String(ymd || '').split('-').map(Number);
+      if (p.length !== 3) return ymd;
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      return `${hari[d.getUTCDay()]}, ${String(p[2]).padStart(2, '0')}/${String(p[1]).padStart(2, '0')}/${p[0]}`;
+    }
+
+    function formatShortDate(ymd) {
+      const p = String(ymd || '').split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+    }
+
+    function formatBulanIndo(ym) {
+      const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const p = ym.split('-').map(Number);
+      return (bln[p[1] - 1] || '') + ' ' + p[0];
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function askConfirm(msg) {
+      return new Promise((resolve) => {
+        if (tg && tg.showConfirm) {
+          tg.showConfirm(msg, (ok) => resolve(Boolean(ok)));
+        } else {
+          resolve(window.confirm(msg));
+        }
+      });
+    }
+
+    function haptic(type) {
+      try {
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type);
+      } catch (e) {}
+    }
+
+    function showLoader(txt) {
+      document.getElementById('loader-txt').textContent = txt || 'Memuat...';
+      document.getElementById('loader').classList.remove('hidden');
+    }
+    function hideLoader() {
+      document.getElementById('loader').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
