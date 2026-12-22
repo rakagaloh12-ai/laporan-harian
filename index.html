@@ -7,68 +7,75 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-secondary-bg-color, #f2f5f9);
-      --card: var(--tg-theme-bg-color, #ffffff);
-      --text: var(--tg-theme-text-color, #111827);
-      --muted: var(--tg-theme-hint-color, #6b7280);
-      --border: #e5e7eb;
-      --primary: var(--tg-theme-button-color, #2481cc);
-      --primary-text: var(--tg-theme-button-text-color, #ffffff);
-      --green: #16a34a;
-      --green-bg: rgba(22, 163, 74, 0.14);
-      --amber: #d97706;
-      --amber-bg: rgba(217, 119, 6, 0.14);
-      --red: #dc2626;
-      --red-bg: rgba(220, 38, 38, 0.13);
-      --blue-bg: rgba(36, 129, 204, 0.13);
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --bg-0: #050811;
+      --bg-1: #0b1326;
+      --glass: rgba(18, 28, 48, 0.58);
+      --glass-strong: rgba(24, 36, 62, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      --text: #f3f6fc;
+      --muted: #9fb0cc;
+      --primary: #38bdf8;
+      --primary-grad: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.16);
+      --blue-bg: rgba(56, 189, 248, 0.16);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
-    }
-    body.dark {
-      --border: rgba(255, 255, 255, 0.12);
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 14% 10%, rgba(37, 99, 235, 0.34), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.26), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.22), transparent 50%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      background-attachment: fixed;
       color: var(--text);
       font-size: 14px;
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
       overflow-x: hidden;
     }
     .app { max-width: 560px; margin: 0 auto; padding: 14px 14px 24px; }
     .hidden { display: none !important; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+
+    /* Liquid Glass Surfaces */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shine), 0 12px 32px rgba(0, 0, 0, 0.32);
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow);
-      transition: transform 0.18s var(--ease), box-shadow 0.2s var(--ease);
+      transition: transform 0.18s var(--ease), border-color 0.2s ease;
     }
     .report-card {
       cursor: pointer;
       animation: cardIn 0.36s var(--ease) both;
       animation-delay: calc(var(--i, 0) * 40ms);
     }
-    .report-card:active {
-      transform: scale(0.985);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-    }
+    .report-card:active { transform: scale(0.982); border-color: rgba(56, 189, 248, 0.45); }
+
     h1, h2, h3, p { margin: 0; }
-    .page-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .page-title { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
     .sub { color: var(--muted); font-size: 12px; line-height: 1.4; }
     .label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
     input, textarea, select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(9, 15, 29, 0.58);
       color: var(--text);
       font-size: 14px;
       font-family: inherit;
@@ -77,57 +84,72 @@
     }
     input:focus, textarea:focus, select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(36, 129, 204, 0.16);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
-    input[readonly] { background: rgba(128,128,128,0.08); }
+    input[readonly] { background: rgba(255, 255, 255, 0.05); color: var(--muted); }
     .row2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 44px; padding: 0 14px;
-      border-radius: 10px; border: 1px solid transparent;
-      font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
-      transition: transform 0.15s var(--ease-spring), opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      border-radius: 12px; border: 1px solid transparent;
+      font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: transform 0.15s var(--ease-spring), opacity 0.18s ease;
     }
     .btn:active:not(:disabled) { transform: scale(0.955); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-block { width: 100%; }
-    .btn-primary { background: var(--primary); color: var(--primary-text); }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-outline { background: transparent; color: var(--primary); border-color: var(--primary); }
-    .btn-outline-red { background: transparent; color: var(--red); border-color: var(--red); }
-    .btn-ghost { background: rgba(128,128,128,0.1); color: var(--text); }
-    .btn-sm { min-height: 36px; font-size: 12.5px; padding: 0 10px; border-radius: 8px; }
+    .btn-primary {
+      background: var(--primary-grad); color: #fff;
+      box-shadow: var(--glass-shine), 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+    .btn-outline { background: var(--blue-bg); color: var(--primary); border-color: rgba(56, 189, 248, 0.42); }
+    .btn-outline-red { background: var(--red-bg); color: var(--red); border-color: rgba(251, 113, 133, 0.42); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: var(--glass-border); }
+    .btn-sm { min-height: 36px; font-size: 12.5px; padding: 0 10px; border-radius: 10px; }
     .btn-row { display: flex; gap: 8px; }
     .btn-row > * { flex: 1; }
+
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      white-space: nowrap;
-      transition: transform 0.2s var(--ease-spring);
+      white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .b-pending { color: var(--amber); background: var(--amber-bg); }
     .b-partial { color: var(--primary); background: var(--blue-bg); }
     .b-approved { color: var(--green); background: var(--green-bg); }
     .b-revisi { color: var(--red); background: var(--red-bg); }
 
-    /* Animasi tampilan halaman */
-    #tab-isi:not(.hidden),
-    #tab-laporan:not(.hidden),
-    #list-view:not(.hidden),
-    #detail-view:not(.hidden),
-    #form-view:not(.hidden),
-    #lock-view:not(.hidden) {
+    /* Stats KPI Glass */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi {
+      text-align: center; padding: 12px 8px; border-radius: 16px;
+      background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shine);
+    }
+    .kpi-num { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Page transitions */
+    #tab-isi:not(.hidden), #tab-laporan:not(.hidden),
+    #list-view:not(.hidden), #detail-view:not(.hidden),
+    #form-view:not(.hidden), #lock-view:not(.hidden) {
       animation: pageIn 0.28s var(--ease) both;
     }
-    #jam-custom-wrap:not(.hidden) {
-      animation: expandIn 0.24s var(--ease) both;
-    }
+    #jam-custom-wrap:not(.hidden) { animation: expandIn 0.22s var(--ease) both; }
 
-    /* Bottom Nav */
+    /* Floating Glass Bottom Nav */
     .bnav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 20;
+      position: fixed; left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom));
+      max-width: 532px; margin: 0 auto;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shine), 0 14px 36px rgba(0, 0, 0, 0.45);
+      border-radius: 22px;
+      display: flex; z-index: 20;
     }
     .bnav button {
       flex: 1; background: none; border: none; color: var(--muted);
@@ -138,13 +160,11 @@
     }
     .bnav button:active { transform: scale(0.92); }
     .bnav button.active { color: var(--primary); }
-    .bnav button.active .nav-ico {
-      animation: navPop 0.34s var(--ease-spring);
-    }
+    .bnav button.active .nav-ico { animation: navPop 0.34s var(--ease-spring); }
     .nav-ico { display: inline-block; font-size: 18px; }
     .nav-badge {
-      position: absolute; top: 5px; left: calc(50% + 10px);
-      background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+      position: absolute; top: 5px; left: calc(50% + 12px);
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: 700;
       min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px;
       display: inline-flex; align-items: center; justify-content: center;
       animation: badgePulse 2s ease-in-out infinite;
@@ -153,259 +173,166 @@
     /* Lock screen */
     .lock-wrap { text-align: center; padding: 28px 18px; margin-top: 18px; }
     .lock-ico {
-      width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px;
-      background: var(--primary); color: #fff;
+      width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 14px;
+      background: var(--primary-grad); color: #fff;
       display: flex; align-items: center; justify-content: center; font-size: 24px;
-      box-shadow: 0 6px 18px rgba(36, 129, 204, 0.28);
+      box-shadow: var(--glass-shine), 0 10px 24px rgba(37, 99, 235, 0.4);
       animation: lockFloat 3s ease-in-out infinite;
     }
     .pw-box { position: relative; margin: 14px 0; text-align: left; }
     .pw-box.shake { animation: shakeX 0.38s ease; }
-    .pw-box.shake input {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
-    }
+    .pw-box.shake input { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-bg); }
     .pw-eye {
       position: absolute; right: 8px; top: 24px; background: none; border: none;
       color: var(--muted); padding: 6px; cursor: pointer; font-size: 15px;
-      transition: transform 0.15s ease;
     }
-    .pw-eye:active { transform: scale(0.85); }
 
     /* Task editor */
     .task-list-pop { animation: listPulse 0.28s var(--ease); }
     .task-item {
-      border: 1px solid var(--border); border-radius: 10px; padding: 8px;
-      margin-bottom: 8px; background: rgba(128,128,128,0.03);
-      transition: transform 0.18s var(--ease), opacity 0.16s ease, border-color 0.2s ease;
+      border: 1px solid var(--glass-border); border-radius: 12px; padding: 9px;
+      margin-bottom: 8px; background: rgba(255, 255, 255, 0.04);
+      transition: transform 0.18s var(--ease), opacity 0.16s ease;
     }
     .task-item.task-in { animation: taskIn 0.28s var(--ease-spring) both; }
-    .task-item.task-out {
-      opacity: 0;
-      transform: translateX(36px) scale(0.95);
-      pointer-events: none;
-    }
+    .task-item.task-out { opacity: 0; transform: translateX(36px) scale(0.95); pointer-events: none; }
     .task-head { display: flex; align-items: center; gap: 6px; }
     .task-no { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 22px; text-align: center; }
     .task-del {
-      min-width: 34px; min-height: 34px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); color: var(--red); font-weight: 700; cursor: pointer;
-      transition: transform 0.14s var(--ease-spring), background-color 0.15s ease;
+      min-width: 34px; min-height: 34px; border-radius: 9px; border: 1px solid var(--glass-border);
+      background: var(--red-bg); color: var(--red); font-weight: 700; cursor: pointer;
     }
-    .task-del:active { transform: scale(0.86); background: var(--red-bg); }
     .task-note { margin-top: 6px; padding-left: 28px; }
     .task-note input { padding: 7px 10px; font-size: 12.5px; }
     .btn-add-task {
-      width: 100%; border: 1.5px dashed var(--primary); background: var(--blue-bg);
-      color: var(--primary); border-radius: 10px; padding: 10px; font-weight: 600;
+      width: 100%; border: 1.5px dashed rgba(56, 189, 248, 0.55); background: var(--blue-bg);
+      color: var(--primary); border-radius: 12px; padding: 10px; font-weight: 600;
       cursor: pointer; margin-top: 4px; font-family: inherit;
-      transition: transform 0.15s var(--ease-spring), background-color 0.18s ease;
     }
-    .btn-add-task:active { transform: scale(0.97); }
     .jam-box {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      background: rgba(128,128,128,0.05); margin-top: 10px;
+      padding: 10px 12px; border: 1px solid var(--glass-border); border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04); margin-top: 10px;
     }
     .alert-box {
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
-      font-size: 12.5px; line-height: 1.4;
-      animation: expandIn 0.25s var(--ease) both;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      font-size: 12.5px; line-height: 1.4; animation: expandIn 0.25s var(--ease) both;
     }
-    .alert-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(220,38,38,0.3); }
-    .alert-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(217,119,6,0.3); }
-    .alert-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,163,74,0.3); }
+    .alert-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .alert-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
 
-    /* Filters & report cards */
-    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 10px 0 8px; }
+    /* Filters & cards */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 10px 0 4px; }
     .pill {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.05); color: var(--text);
       padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; white-space: nowrap; font-family: inherit;
-      transition: transform 0.15s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.15s var(--ease-spring), background-color 0.2s ease;
     }
     .pill:active { transform: scale(0.93); }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .stats-bar {
-      display: flex; gap: 8px; font-size: 12px; color: var(--muted);
-      margin-bottom: 10px; flex-wrap: wrap;
-    }
+    .pill.active { background: var(--primary-grad); color: #fff; border-color: rgba(56, 189, 248, 0.6); }
     .rc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .rc-title { font-size: 15px; font-weight: 700; }
     .rc-meta { font-size: 12.5px; color: var(--muted); margin: 5px 0 8px; line-height: 1.4; }
     .rc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 
-    /* Refresh icon spin */
     .ico-spin { display: inline-block; font-size: 14px; line-height: 1; }
     .ico-spin.spinning { animation: sp 0.75s linear infinite; }
 
-    /* Detail view */
-    .detail-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 10px;
-    }
+    /* Detail */
+    .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .tbl-wrap { overflow-x: auto; }
     table.rep-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     table.rep-tbl th, table.rep-tbl td {
-      border: 1px solid var(--border); padding: 7px 6px; text-align: left; vertical-align: top;
+      border: 1px solid var(--glass-border); padding: 7px 6px; text-align: left; vertical-align: top;
     }
-    table.rep-tbl th { background: rgba(128,128,128,0.08); text-align: center; font-size: 11px; }
+    table.rep-tbl th { background: rgba(255, 255, 255, 0.07); text-align: center; font-size: 11px; }
     table.rep-tbl td.c-no { text-align: center; width: 32px; }
-    table.rep-tbl td.c-time {
-      text-align: center; vertical-align: middle; font-weight: 700;
-      white-space: nowrap; font-size: 11.5px;
-    }
-    .sign-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 0; border-bottom: 1px solid var(--border);
-    }
+    table.rep-tbl td.c-time { text-align: center; vertical-align: middle; font-weight: 700; white-space: nowrap; font-size: 11.5px; }
+    .sign-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--glass-border); }
     .sign-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
     .sticky-actions {
-      position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom));
-      background: var(--card); border-top: 1px solid var(--border);
-      padding: 10px 14px; z-index: 15;
+      position: fixed; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom));
+      max-width: 532px; margin: 0 auto;
+      background: var(--glass-strong); backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border); border-radius: 18px;
+      padding: 10px; z-index: 15;
     }
     .sticky-actions:not(.hidden) { animation: barUp 0.28s var(--ease) both; }
-    .sticky-actions-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .sticky-actions-inner { display: flex; flex-direction: column; gap: 8px; }
 
     /* Modal / Sheet */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
-      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-      display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; z-index: 50;
     }
     .modal-bg:not(.hidden) { animation: fadeIn 0.2s ease both; }
     .modal-bg.center { align-items: center; padding: 14px; }
     .sheet {
-      background: var(--card); width: 100%; max-width: 560px;
-      border-radius: 16px 16px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+      background: var(--glass-strong); backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border); width: 100%; max-width: 560px;
+      border-radius: 22px 22px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
       max-height: 90vh; overflow-y: auto;
     }
     .modal-bg:not(.center):not(.hidden) .sheet { animation: sheetUp 0.3s var(--ease) both; }
-    .modal-bg.center .sheet { border-radius: 14px; }
+    .modal-bg.center .sheet { border-radius: 18px; }
     .modal-bg.center:not(.hidden) .sheet { animation: modalPop 0.26s var(--ease-spring) both; }
     .sheet-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
 
     /* Toast & Loader */
     .toast {
       position: fixed; top: 14px; left: 50%;
-      transform: translate(-50%, -22px) scale(0.95);
-      opacity: 0; pointer-events: none;
-      background: rgba(17, 24, 39, 0.94);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      color: #fff; padding: 10px 16px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; z-index: 100; max-width: 90%;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.24); text-align: center;
+      transform: translate(-50%, -22px) scale(0.95); opacity: 0; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border); color: #fff;
+      padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      z-index: 100; max-width: 90%; text-align: center;
       transition: transform 0.3s var(--ease-spring), opacity 0.22s ease;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
     .loader-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.26);
-      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(3px);
       display: flex; align-items: center; justify-content: center; z-index: 90;
     }
-    .loader-bg:not(.hidden) { animation: fadeIn 0.18s ease both; }
     .spinner-card {
-      background: var(--card); padding: 16px 22px; border-radius: 12px;
-      display: flex; align-items: center; gap: 10px; font-weight: 600; box-shadow: var(--shadow);
-      animation: modalPop 0.24s var(--ease-spring) both;
+      background: var(--glass-strong); border: 1px solid var(--glass-border);
+      padding: 16px 22px; border-radius: 14px; display: flex; align-items: center; gap: 10px; font-weight: 600;
     }
-    .spin {
-      width: 18px; height: 18px; border: 2.5px solid var(--border);
-      border-top-color: var(--primary); border-radius: 50%;
-      animation: sp 0.7s linear infinite;
-    }
+    .spin { width: 18px; height: 18px; border: 2.5px solid var(--glass-border); border-top-color: var(--primary); border-radius: 50%; animation: sp 0.7s linear infinite; }
 
-    /* Confetti burst */
-    .confetti-layer {
-      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 120;
-    }
-    .confetti-piece {
-      position: absolute;
-      opacity: 0;
-      animation: confettiFly var(--dur, 1s) var(--ease) forwards;
-    }
+    /* Confetti */
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 120; }
+    .confetti-piece { position: absolute; opacity: 0; animation: confettiFly var(--dur, 1s) var(--ease) forwards; }
 
-    /* Preview A4 card */
-    .a4-paper {
-      background: #fff; color: #111; border: 1px solid #d1d5db;
-      padding: 14px; border-radius: 6px; font-size: 11px;
-    }
+    /* Preview A4 */
+    .a4-paper { background: #fff; color: #111; border: 1px solid #d1d5db; padding: 14px; border-radius: 8px; font-size: 11px; }
     .a4-paper table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     .a4-paper th, .a4-paper td { border: 1px solid #333; padding: 4px 5px; }
     .a4-paper th { background: #efefef; text-align: center; font-size: 9.5px; }
-    .a4-stamp {
-      display: inline-block; border: 1.5px solid #16a34a; background: #ecfdf5;
-      color: #16a34a; font-weight: 700; font-size: 9px; padding: 2px 8px; margin: 4px 0;
-    }
+    .a4-stamp { display: inline-block; border: 1.5px solid #16a34a; background: #ecfdf5; color: #16a34a; font-weight: 700; font-size: 9px; padding: 2px 8px; margin: 4px 0; }
 
-    /* Keyframes */
     @keyframes sp { to { transform: rotate(360deg); } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes pageIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes expandIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes barUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes sheetUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes navPop {
-      0% { transform: scale(0.82); }
-      60% { transform: scale(1.18); }
-      100% { transform: scale(1); }
-    }
-    @keyframes badgePulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42); }
-      50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
-    }
-    @keyframes lockFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(4px); }
-    }
-    @keyframes taskIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes listPulse {
-      0% { opacity: 0.55; transform: scale(0.985); }
-      100% { opacity: 1; transform: scale(1); }
-    }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes expandIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes barUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    @keyframes navPop { 0% { transform: scale(0.82); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    @keyframes badgePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @keyframes lockFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes shakeX { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } }
+    @keyframes taskIn { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes listPulse { 0% { opacity: 0.55; transform: scale(0.985); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes confettiFly {
       0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
       55% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot-mid, 220deg)) scale(1); opacity: 1; }
       100% { transform: translate(var(--dx2), var(--dy2)) rotate(var(--rot-end, 440deg)) scale(0.5); opacity: 0; }
     }
-
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
       .confetti-layer { display: none !important; }
     }
   </style>
@@ -414,8 +341,7 @@
   <div class="app">
     <!-- TAB 1: ISI LAPORAN -->
     <section id="tab-isi" class="hidden">
-      <!-- Gate password -->
-      <div id="lock-view" class="card lock-wrap">
+      <div id="lock-view" class="glass lock-wrap">
         <div class="lock-ico">🔒</div>
         <h2>Menu Isi Laporan</h2>
         <p class="sub" style="margin-top:6px;">Masukkan password khusus untuk mengisi laporan harian (Raka Galoh S)</p>
@@ -428,17 +354,19 @@
         <p class="sub" style="margin-top:14px;">Atasan (Restu &amp; Wita) dapat langsung membuka tab <b>Laporan</b> tanpa password.</p>
       </div>
 
-      <!-- Form Isi Laporan -->
       <div id="form-view" class="hidden">
         <div id="edit-banner" class="alert-box alert-amber hidden"></div>
 
-        <div class="card">
+        <div class="glass">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="font-size:16px;">KEGIATAN HARIAN</h2>
-              <p class="sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</p>
+              <p class="sub" id="draft-status">Draft otomatis aktif</p>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Kunci</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-draft">Kosongkan</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Kunci</button>
+            </div>
           </div>
 
           <div style="margin-bottom:10px;">
@@ -452,7 +380,7 @@
               <input type="text" id="f-no-form" inputmode="numeric" placeholder="001" />
             </div>
             <div>
-              <label class="label" for="f-tanggal">Tanggal</label>
+              <label class="label" for="f-tanggal">Tanggal (Kalender HP)</label>
               <input type="date" id="f-tanggal" />
             </div>
           </div>
@@ -483,16 +411,16 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="glass">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h3 style="font-size:15px;">Daftar Tugas</h3>
+            <h3 style="font-size:15px;">Daftar Tugas (Maks. 20)</h3>
             <span class="sub" id="task-count-label">0 tugas</span>
           </div>
           <div id="task-list"></div>
           <button type="button" class="btn-add-task" id="btn-add-task">+ Tambah Tugas</button>
         </div>
 
-        <div class="card">
+        <div class="glass">
           <label class="label" for="f-catatan-umum">Catatan (Opsional)</label>
           <textarea id="f-catatan-umum" rows="2" placeholder="Tulis catatan tambahan jika ada..."></textarea>
         </div>
@@ -509,13 +437,22 @@
     <section id="tab-laporan">
       <div id="list-view">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h1 class="page-title" style="margin:0;">Daftar Laporan Harian</h1>
+          <div>
+            <h1 class="page-title">Daftar Laporan Harian</h1>
+            <p class="sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</p>
+          </div>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh">
             <span class="ico-spin" id="refresh-ico">↻</span> Muat Ulang
           </button>
         </div>
 
-        <div class="card" style="padding:10px 12px;">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-num" style="color:var(--green);" id="kpi-app">0</div><div class="kpi-lbl">Approved</div></div>
+          <div class="kpi"><div class="kpi-num" style="color:var(--amber);" id="kpi-pen">0</div><div class="kpi-lbl">Pending</div></div>
+          <div class="kpi"><div class="kpi-num" style="color:var(--red);" id="kpi-rev">0</div><div class="kpi-lbl">Revisi</div></div>
+        </div>
+
+        <div class="glass" style="padding:10px 12px;">
           <div style="display:flex;gap:8px;">
             <input type="text" id="q-search" placeholder="Cari No Form atau tanggal..." style="flex:1.4;" />
             <select id="q-month" style="flex:1;"></select>
@@ -526,13 +463,12 @@
             <button type="button" class="pill" data-st="APPROVED">Approved</button>
             <button type="button" class="pill" data-st="REVISI">Revisi</button>
           </div>
-          <div class="stats-bar" id="stats-bar"></div>
         </div>
 
         <div id="report-cards"></div>
       </div>
 
-      <!-- DETAIL LAPORAN -->
+      <!-- DETAIL -->
       <div id="detail-view" class="hidden">
         <div class="detail-head">
           <button type="button" class="btn btn-ghost btn-sm" id="btn-back-list">← Kembali</button>
@@ -543,13 +479,13 @@
         <div id="d-revisi-alert" class="alert-box alert-red hidden"></div>
         <div id="d-pdf-alert" class="alert-box alert-amber hidden"></div>
 
-        <div class="card">
+        <div class="glass">
           <h2 style="font-size:15.5px;">KEGIATAN HARIAN</h2>
           <p class="sub">PT Premier Boga Nusantara &amp; PT Pulau Jaya Mandiri</p>
           <p class="sub" style="margin-top:6px;" id="d-meta"></p>
         </div>
 
-        <div class="card" style="padding:10px;">
+        <div class="glass" style="padding:10px;">
           <div class="tbl-wrap">
             <table class="rep-tbl">
               <thead>
@@ -563,27 +499,27 @@
               <tbody id="d-tbody"></tbody>
             </table>
           </div>
-          <div id="d-note-wrap" class="hidden" style="margin-top:10px;font-size:12.5px;padding:8px;background:rgba(128,128,128,0.06);border-radius:8px;"></div>
+          <div id="d-note-wrap" class="hidden" style="margin-top:10px;font-size:12.5px;padding:8px;background:rgba(255,255,255,0.05);border-radius:10px;"></div>
         </div>
 
-        <div class="card">
-          <h3 style="font-size:14.5px;margin-bottom:6px;">Status Approval</h3>
+        <div class="glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h3 style="font-size:14.5px;">Status Approval</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clone-detail">Salin ke Form</button>
+          </div>
           <div id="d-sign-list"></div>
         </div>
 
         <button type="button" id="btn-delete-report" class="btn btn-outline-red btn-sm btn-block" style="margin-top:4px;margin-bottom:14px;">Hapus Laporan Ini (Password)</button>
-
-        <div style="height:120px;"></div>
+        <div style="height:128px;"></div>
       </div>
     </section>
   </div>
 
-  <!-- STICKY DETAIL ACTION BAR -->
   <div id="detail-actions" class="sticky-actions hidden">
     <div class="sticky-actions-inner" id="detail-actions-inner"></div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bnav">
     <button type="button" id="nav-isi">
       <span class="nav-ico">🔒</span>
@@ -596,7 +532,7 @@
     </button>
   </nav>
 
-  <!-- MODAL: REVISI -->
+  <!-- MODALS -->
   <div id="modal-revisi" class="modal-bg hidden">
     <div class="sheet">
       <h3 class="sheet-title">Minta Revisi</h3>
@@ -618,11 +554,10 @@
     </div>
   </div>
 
-  <!-- MODAL: ATUR TEMPLATE RUTIN -->
   <div id="modal-tpl" class="modal-bg hidden">
     <div class="sheet">
       <h3 class="sheet-title">Atur Template Rutin</h3>
-      <p class="sub" style="margin-bottom:8px;">Tulis 1 tugas per baris. Perubahan berlaku untuk semua input baru berikutnya.</p>
+      <p class="sub" style="margin-bottom:8px;">Tulis 1 tugas per baris (maks. 20).</p>
       <textarea id="tpl-textarea" rows="11" style="margin-bottom:10px;"></textarea>
       <div class="btn-row">
         <button type="button" class="btn btn-ghost" id="btn-tpl-cancel">Batal</button>
@@ -631,18 +566,16 @@
     </div>
   </div>
 
-  <!-- MODAL: PREVIEW PDF -->
   <div id="modal-preview" class="modal-bg center hidden">
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 class="sheet-title" style="margin:0;">Preview Tampilan PDF A4</h3>
+        <h3 class="sheet-title" style="margin:0;">Preview PDF A4 Landscape</h3>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-preview-close">Tutup</button>
       </div>
       <div id="preview-container"></div>
     </div>
   </div>
 
-  <!-- LOADER & TOAST -->
   <div id="loader" class="loader-bg hidden">
     <div class="spinner-card"><div class="spin"></div><span id="loader-txt">Memuat...</span></div>
   </div>
@@ -650,25 +583,17 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyuIealaAjkIRVVM5rc0luKaeRWCJFazaFqUSAWeMCtgL8AVxEEOQ55T3zzqFzMv-I/exec';
+    const DRAFT_KEY = 'lh_draft_v1';
+    const FILTER_KEY = 'lh_filter_v1';
+    const MAX_TASKS = 20;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
-      applyTheme();
-      tg.onEvent('themeChanged', applyTheme);
       tg.BackButton.onClick(() => {
-        if (!document.getElementById('detail-view').classList.contains('hidden')) {
-          closeDetail();
-        }
+        if (!document.getElementById('detail-view').classList.contains('hidden')) closeDetail();
       });
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.body.classList.add('dark');
-    }
-
-    function applyTheme() {
-      if (!tg) return;
-      document.body.classList.toggle('dark', tg.colorScheme === 'dark');
     }
 
     const state = {
@@ -677,7 +602,7 @@
       template: [],
       nextNoForm: '001',
       activeTab: 'laporan',
-      statusFilter: 'ALL',
+      statusFilter: localStorage.getItem(FILTER_KEY) || 'ALL',
       monthFilter: 'ALL',
       detailId: null,
       editingId: null,
@@ -685,14 +610,13 @@
       customJamOpen: false,
       revisiApprover: 'restu',
       clientReqId: newReqId(),
-      pendingActionAfterLogin: null
+      pendingActionAfterLogin: null,
+      hydratingDraft: false
     };
 
     function newReqId() {
       return 'REQ-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     }
-
-    // ======================== API ========================
 
     async function api(payload, loadMsg) {
       if (loadMsg) showLoader(loadMsg);
@@ -704,9 +628,7 @@
         });
         const data = await res.json();
         if (!data.ok && typeof data.error === 'string') {
-          data.error = data.error
-            .replace(/\bSandi\b/g, 'Password')
-            .replace(/\bsandi\b/g, 'password');
+          data.error = data.error.replace(/\bSandi\b/g, 'Password').replace(/\bsandi\b/g, 'password');
         }
         if (!data.ok && data.code === 'UNAUTHORIZED') {
           state.token = '';
@@ -721,31 +643,27 @@
       }
     }
 
-    // ======================== INIT ========================
-
     async function init() {
-      const today = todayWib();
-      document.getElementById('f-tanggal').value = today;
+      const deviceToday = todayDeviceCalendar();
+      document.getElementById('f-tanggal').value = deviceToday;
       syncHoursFromDate(false);
+      syncFilterPillsUI();
       bindEvents();
 
       const data = await api({ action: 'bootstrap' }, 'Memuat laporan...');
-      if (!data.ok) {
-        showToast(data.error || 'Gagal memuat data.');
-        return;
-      }
+      if (!data.ok) { showToast(data.error || 'Gagal memuat data.'); return; }
       state.reports = data.reports || [];
       state.template = data.template || [];
       state.nextNoForm = data.next_no_form || '001';
       document.getElementById('f-no-form').value = state.nextNoForm;
-      loadTemplateIntoForm(false);
+
+      if (!restoreDraftForDate(deviceToday)) {
+        loadTemplateIntoForm(false);
+      }
 
       if (state.token) {
         const chk = await api({ action: 'checkAuth', token: state.token });
-        if (!chk.ok) {
-          state.token = '';
-          sessionStorage.removeItem('lh_token');
-        }
+        if (!chk.ok) { state.token = ''; sessionStorage.removeItem('lh_token'); }
       }
       syncAuthUI();
       populateMonthFilter();
@@ -761,9 +679,7 @@
         el.type = el.type === 'password' ? 'text' : 'password';
       });
       document.getElementById('btn-login').addEventListener('click', handleLogin);
-      document.getElementById('pw-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') handleLogin();
-      });
+      document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
       document.getElementById('btn-logout').addEventListener('click', () => {
         state.token = '';
         sessionStorage.removeItem('lh_token');
@@ -771,65 +687,142 @@
         showToast('Menu Isi Laporan dikunci.');
       });
 
-      document.getElementById('f-tanggal').addEventListener('change', () => syncHoursFromDate(true));
+      document.getElementById('btn-clear-draft').addEventListener('click', async () => {
+        const ok = await askConfirm('Kosongkan semua tugas & catatan di form?');
+        if (!ok) return;
+        state.tasks = [];
+        document.getElementById('f-catatan-umum').value = '';
+        renderTasks();
+        clearDraftStorage();
+        document.getElementById('draft-status').textContent = 'Form dikosongkan';
+        pulseTaskList();
+      });
+
+      document.getElementById('f-tanggal').addEventListener('change', () => {
+        syncHoursFromDate(true);
+        if (!state.editingId) {
+          const ymd = document.getElementById('f-tanggal').value;
+          if (!restoreDraftForDate(ymd)) saveDraft();
+        }
+      });
       document.getElementById('btn-toggle-jam').addEventListener('click', () => {
         state.customJamOpen = !state.customJamOpen;
         document.getElementById('jam-custom-wrap').classList.toggle('hidden', !state.customJamOpen);
       });
-      document.getElementById('f-jam-mulai').addEventListener('change', updateJamBanner);
-      document.getElementById('f-jam-selesai').addEventListener('change', updateJamBanner);
+      document.getElementById('f-jam-mulai').addEventListener('change', () => { updateJamBanner(); saveDraft(); });
+      document.getElementById('f-jam-selesai').addEventListener('change', () => { updateJamBanner(); saveDraft(); });
+      document.getElementById('f-catatan-umum').addEventListener('input', saveDraft);
 
-      document.getElementById('btn-load-tpl').addEventListener('click', () => loadTemplateIntoForm(true));
-      document.getElementById('btn-copy-prev').addEventListener('click', copyPreviousReport);
+      document.getElementById('btn-load-tpl').addEventListener('click', () => { loadTemplateIntoForm(true); saveDraft(); });
+      document.getElementById('btn-copy-prev').addEventListener('click', () => { copyPreviousReport(); saveDraft(); });
       document.getElementById('btn-edit-tpl').addEventListener('click', openTemplateModal);
       document.getElementById('btn-add-task').addEventListener('click', () => {
+        if (state.tasks.length >= MAX_TASKS) { showToast('Maksimal 20 tugas per PDF.'); return; }
         state.tasks.push({ tugas: '', catatan: '', _anim: true });
         renderTasks();
+        saveDraft();
         const inputs = document.querySelectorAll('#task-list input.task-txt');
         if (inputs.length) inputs[inputs.length - 1].focus();
       });
 
       document.getElementById('btn-preview-pdf').addEventListener('click', openPreviewModal);
-      document.getElementById('btn-preview-close').addEventListener('click', () => {
-        document.getElementById('modal-preview').classList.add('hidden');
-      });
+      document.getElementById('btn-preview-close').addEventListener('click', () => document.getElementById('modal-preview').classList.add('hidden'));
       document.getElementById('btn-submit').addEventListener('click', handleSubmit);
       document.getElementById('btn-cancel-edit').addEventListener('click', resetFormToNew);
 
       document.getElementById('btn-refresh').addEventListener('click', refreshReports);
       document.getElementById('q-search').addEventListener('input', renderList);
-      document.getElementById('q-month').addEventListener('change', (e) => {
-        state.monthFilter = e.target.value;
-        renderList();
-      });
-      document.querySelectorAll('#status-pills .pill').forEach((btn) => {
+      document.getElementById('q-month').addEventListener('change', e => { state.monthFilter = e.target.value; renderList(); });
+      document.querySelectorAll('#status-pills .pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('#status-pills .pill').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
           state.statusFilter = btn.dataset.st;
+          localStorage.setItem(FILTER_KEY, state.statusFilter);
+          syncFilterPillsUI();
           renderList();
         });
       });
 
       document.getElementById('btn-back-list').addEventListener('click', closeDetail);
+      document.getElementById('btn-clone-detail').addEventListener('click', () => {
+        const r = state.reports.find(x => x.id === state.detailId);
+        if (!r) return;
+        ensureAuthThen(() => {
+          state.editingId = null;
+          state.tasks = (r.tasks || []).slice(0, MAX_TASKS).map(t => ({ tugas: t.tugas, catatan: t.catatan || '' }));
+          document.getElementById('f-catatan-umum').value = r.catatan_umum || '';
+          renderTasks();
+          saveDraft();
+          closeDetail();
+          switchTab('isi');
+          pulseTaskList();
+          showToast('Tugas disalin ke form.');
+        });
+      });
       document.getElementById('btn-delete-report').addEventListener('click', () => {
-        const r = state.reports.find((x) => x.id === state.detailId);
+        const r = state.reports.find(x => x.id === state.detailId);
         if (r) doDeleteReport(r);
       });
 
-      // Modal Revisi
       document.getElementById('rev-who-restu').addEventListener('click', () => setRevisiWho('restu'));
       document.getElementById('rev-who-wita').addEventListener('click', () => setRevisiWho('wita'));
-      document.getElementById('btn-rev-cancel').addEventListener('click', () => {
-        document.getElementById('modal-revisi').classList.add('hidden');
-      });
+      document.getElementById('btn-rev-cancel').addEventListener('click', () => document.getElementById('modal-revisi').classList.add('hidden'));
       document.getElementById('btn-rev-send').addEventListener('click', submitRevision);
 
-      // Modal Template
-      document.getElementById('btn-tpl-cancel').addEventListener('click', () => {
-        document.getElementById('modal-tpl').classList.add('hidden');
-      });
+      document.getElementById('btn-tpl-cancel').addEventListener('click', () => document.getElementById('modal-tpl').classList.add('hidden'));
       document.getElementById('btn-tpl-save').addEventListener('click', saveTemplate);
+    }
+
+    function syncFilterPillsUI() {
+      document.querySelectorAll('#status-pills .pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.st === state.statusFilter);
+      });
+    }
+
+    // ======================== AUTO-SAVE DRAFT ========================
+
+    function saveDraft() {
+      if (state.hydratingDraft || state.editingId) return;
+      const tanggal = document.getElementById('f-tanggal').value || todayDeviceCalendar();
+      const payload = {
+        tanggal,
+        jam_mulai: document.getElementById('f-jam-mulai').value || '06:30',
+        jam_selesai: document.getElementById('f-jam-selesai').value || '17:00',
+        catatan_umum: document.getElementById('f-catatan-umum').value || '',
+        tasks: state.tasks.slice(0, MAX_TASKS).map(t => ({ tugas: t.tugas, catatan: t.catatan || '' })),
+        saved_at: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+        const hhmm = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('draft-status').textContent = 'Draft tersimpan ' + hhmm;
+      } catch (e) {}
+    }
+
+    function restoreDraftForDate(ymd) {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d || d.tanggal !== ymd || !Array.isArray(d.tasks) || !d.tasks.length) return false;
+        state.hydratingDraft = true;
+        document.getElementById('f-jam-mulai').value = d.jam_mulai || '06:30';
+        document.getElementById('f-jam-selesai').value = d.jam_selesai || '17:00';
+        document.getElementById('f-catatan-umum').value = d.catatan_umum || '';
+        state.tasks = d.tasks.slice(0, MAX_TASKS);
+        renderTasks();
+        updateJamBanner();
+        const hhmm = d.saved_at ? new Date(d.saved_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+        document.getElementById('draft-status').textContent = hhmm ? 'Draft dipulihkan (' + hhmm + ')' : 'Draft dipulihkan';
+        state.hydratingDraft = false;
+        return true;
+      } catch (e) {
+        state.hydratingDraft = false;
+        return false;
+      }
+    }
+
+    function clearDraftStorage() {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
     }
 
     // ======================== NAV & AUTH ========================
@@ -865,24 +858,14 @@
 
     async function handleLogin() {
       const pw = document.getElementById('pw-input').value;
-      if (!pw) {
-        shakePasswordBox();
-        showToast('Masukkan password dulu.');
-        return;
-      }
+      if (!pw) { shakePasswordBox(); showToast('Masukkan password dulu.'); return; }
       const data = await api({ action: 'login', password: pw }, 'Memverifikasi...');
-      if (!data.ok) {
-        shakePasswordBox();
-        showToast(data.error || 'Password salah.');
-        haptic('error');
-        return;
-      }
+      if (!data.ok) { shakePasswordBox(); showToast(data.error || 'Password salah.'); haptic('error'); return; }
       state.token = data.token;
       sessionStorage.setItem('lh_token', data.token);
       document.getElementById('pw-input').value = '';
       syncAuthUI();
       haptic('success');
-
       if (typeof state.pendingActionAfterLogin === 'function') {
         const fn = state.pendingActionAfterLogin;
         state.pendingActionAfterLogin = null;
@@ -891,31 +874,24 @@
     }
 
     function ensureAuthThen(fn) {
-      if (state.token) {
-        fn();
-      } else {
-        state.pendingActionAfterLogin = fn;
-        switchTab('isi');
-        showToast('Masukkan password dulu untuk melanjutkan.');
-      }
+      if (state.token) fn();
+      else { state.pendingActionAfterLogin = fn; switchTab('isi'); showToast('Masukkan password dulu untuk melanjutkan.'); }
     }
 
-    // ======================== FORM & TEMPLATE ========================
+    // ======================== FORM ========================
 
     function syncHoursFromDate(overwriteCustom) {
-      const ymd = document.getElementById('f-tanggal').value || todayWib();
+      const ymd = document.getElementById('f-tanggal').value || todayDeviceCalendar();
       const info = getDayInfo(ymd);
-      const jamMulaiEl = document.getElementById('f-jam-mulai');
-      const jamSelesaiEl = document.getElementById('f-jam-selesai');
       if (overwriteCustom || !state.customJamOpen) {
-        jamMulaiEl.value = '06:30';
-        jamSelesaiEl.value = info.isFriday ? '18:00' : '17:00';
+        document.getElementById('f-jam-mulai').value = '06:30';
+        document.getElementById('f-jam-selesai').value = info.isFriday ? '18:00' : '17:00';
       }
       updateJamBanner();
     }
 
     function updateJamBanner() {
-      const ymd = document.getElementById('f-tanggal').value || todayWib();
+      const ymd = document.getElementById('f-tanggal').value || todayDeviceCalendar();
       const info = getDayInfo(ymd);
       const m = document.getElementById('f-jam-mulai').value || '06:30';
       const s = document.getElementById('f-jam-selesai').value || (info.isFriday ? '18:00' : '17:00');
@@ -931,21 +907,15 @@
     }
 
     function loadTemplateIntoForm(askToast) {
-      state.tasks = state.template.map((t) => ({ tugas: t, catatan: '' }));
+      state.tasks = state.template.slice(0, MAX_TASKS).map(t => ({ tugas: t, catatan: '' }));
       renderTasks();
-      if (askToast) {
-        pulseTaskList();
-        showToast('Template rutin dimuat.');
-      }
+      if (askToast) { pulseTaskList(); showToast('Template rutin dimuat.'); }
     }
 
     function copyPreviousReport() {
-      if (!state.reports.length) {
-        showToast('Belum ada laporan sebelumnya.');
-        return;
-      }
+      if (!state.reports.length) { showToast('Belum ada laporan sebelumnya.'); return; }
       const latest = state.reports[0];
-      state.tasks = (latest.tasks || []).map((t) => ({ tugas: t.tugas, catatan: '' }));
+      state.tasks = (latest.tasks || []).slice(0, MAX_TASKS).map(t => ({ tugas: t.tugas, catatan: '' }));
       renderTasks();
       pulseTaskList();
       showToast('Disalin dari No Form ' + latest.no_form);
@@ -961,7 +931,6 @@
 
         const head = document.createElement('div');
         head.className = 'task-head';
-
         const no = document.createElement('div');
         no.className = 'task-no';
         no.textContent = (idx + 1) + '.';
@@ -971,7 +940,7 @@
         inp.className = 'task-txt';
         inp.value = item.tugas;
         inp.placeholder = 'Deskripsi tugas...';
-        inp.addEventListener('input', (e) => { item.tugas = e.target.value; });
+        inp.addEventListener('input', e => { item.tugas = e.target.value; saveDraft(); });
 
         const del = document.createElement('button');
         del.type = 'button';
@@ -985,6 +954,7 @@
             const realIdx = state.tasks.indexOf(item);
             if (realIdx !== -1) state.tasks.splice(realIdx, 1);
             renderTasks();
+            saveDraft();
           }, 160);
         });
 
@@ -996,13 +966,13 @@
         noteInp.type = 'text';
         noteInp.value = item.catatan || '';
         noteInp.placeholder = 'Catatan baris (opsional)';
-        noteInp.addEventListener('input', (e) => { item.catatan = e.target.value; });
+        noteInp.addEventListener('input', e => { item.catatan = e.target.value; saveDraft(); });
         noteWrap.appendChild(noteInp);
 
         div.append(head, noteWrap);
         box.appendChild(div);
       });
-      document.getElementById('task-count-label').textContent = state.tasks.length + ' tugas';
+      document.getElementById('task-count-label').textContent = state.tasks.length + ' / ' + MAX_TASKS + ' tugas';
     }
 
     function openTemplateModal() {
@@ -1011,10 +981,7 @@
     }
 
     async function saveTemplate() {
-      const lines = document.getElementById('tpl-textarea').value
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const lines = document.getElementById('tpl-textarea').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, MAX_TASKS);
       if (!lines.length) { showToast('Minimal 1 baris tugas.'); return; }
       const res = await api({ action: 'saveTemplate', token: state.token, template: lines }, 'Menyimpan template...');
       if (!res.ok) { showToast(res.error || 'Gagal simpan template.'); return; }
@@ -1025,9 +992,9 @@
     }
 
     function openPreviewModal() {
-      const tasks = state.tasks.filter((t) => t.tugas.trim());
+      const tasks = state.tasks.filter(t => t.tugas.trim()).slice(0, MAX_TASKS);
       if (!tasks.length) { showToast('Isi minimal 1 tugas dulu.'); return; }
-      const tanggal = document.getElementById('f-tanggal').value || todayWib();
+      const tanggal = document.getElementById('f-tanggal').value || todayDeviceCalendar();
       const noForm = (document.getElementById('f-no-form').value || state.nextNoForm).padStart(3, '0');
       const jm = document.getElementById('f-jam-mulai').value || '06:30';
       const js = document.getElementById('f-jam-selesai').value || '17:00';
@@ -1043,17 +1010,15 @@
 
       document.getElementById('preview-container').innerHTML = `
         <div class="a4-paper">
-          <div style="text-align:center;font-weight:700;font-size:13.5px;">KEGIATAN HARIAN</div>
-          <div style="text-align:center;font-weight:700;font-size:9.5px;margin-bottom:8px;">PT PREMIER BOGA NUSANTARA &amp; PT PULAU JAYA MANDIRI</div>
+          <div style="text-align:center;font-weight:700;font-size:13px;">KEGIATAN HARIAN</div>
+          <div style="text-align:center;font-weight:700;font-size:9px;margin-bottom:8px;">PT PREMIER BOGA NUSANTARA &amp; PT PULAU JAYA MANDIRI</div>
           <div style="font-size:10px;line-height:1.5;">
             <b>NAMA :</b> Raka Galoh Setyawan<br>
             <b>NO FORM :</b> ${esc(noForm)}<br>
             <b>TANGGAL :</b> ${esc(formatTanggalIndo(tanggal))}
           </div>
           <table>
-            <thead>
-              <tr><th>NO</th><th>DESKRIPSI TUGAS</th><th>WAKTU AWAL</th><th>WAKTU SELESAI</th><th>CATATAN</th></tr>
-            </thead>
+            <thead><tr><th>NO</th><th>DESKRIPSI TUGAS</th><th>AWAL</th><th>SELESAI</th><th>CATATAN</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
           ${cat ? `<div style="border:1px solid #999;padding:5px;margin-top:8px;font-size:9.5px;"><b>Catatan:</b> ${esc(cat)}</div>` : ''}
@@ -1061,9 +1026,9 @@
             <thead><tr><th>Dibuat Oleh</th><th>Diperiksa Oleh</th><th>Disetujui Oleh</th></tr></thead>
             <tbody>
               <tr>
-                <td style="text-align:center;width:33.3%;"><div class="a4-stamp">TERKIRIM</div><br><b>Raka Galoh S</b></td>
-                <td style="text-align:center;width:33.3%;"><div style="font-size:9px;color:#777;margin:6px 0;">Menunggu</div><b>M Restu A</b></td>
-                <td style="text-align:center;width:33.3%;"><div style="font-size:9px;color:#777;margin:6px 0;">Menunggu</div><b>Wiwi Juwita</b></td>
+                <td style="text-align:center;"><div class="a4-stamp">TERKIRIM</div><br><b>Raka Galoh S</b></td>
+                <td style="text-align:center;"><div style="font-size:9px;color:#777;margin:6px 0;">Menunggu</div><b>M Restu A</b></td>
+                <td style="text-align:center;"><div style="font-size:9px;color:#777;margin:6px 0;">Menunggu</div><b>Wiwi Juwita</b></td>
               </tr>
             </tbody>
           </table>
@@ -1080,7 +1045,7 @@
       document.getElementById('btn-cancel-edit').classList.add('hidden');
       document.getElementById('f-no-form').readOnly = false;
       document.getElementById('f-no-form').value = state.nextNoForm;
-      document.getElementById('f-tanggal').value = todayWib();
+      document.getElementById('f-tanggal').value = todayDeviceCalendar();
       document.getElementById('f-catatan-umum').value = '';
       document.getElementById('btn-submit').textContent = 'Simpan & Kirim';
       syncHoursFromDate(true);
@@ -1098,7 +1063,7 @@
         document.getElementById('f-jam-selesai').value = report.jam_selesai;
         document.getElementById('jam-custom-wrap').classList.remove('hidden');
         document.getElementById('f-catatan-umum').value = report.catatan_umum || '';
-        state.tasks = (report.tasks || []).map((t) => ({ tugas: t.tugas, catatan: t.catatan || '' }));
+        state.tasks = (report.tasks || []).slice(0, MAX_TASKS).map(t => ({ tugas: t.tugas, catatan: t.catatan || '' }));
         renderTasks();
         updateJamBanner();
 
@@ -1108,7 +1073,6 @@
           ? `<b>MODE REVISI No Form ${esc(report.no_form)}</b><br>Dari ${esc(report.revisi_by)}: ${esc(report.revisi_note)}`
           : `<b>MODE EDIT No Form ${esc(report.no_form)}</b> (masih 0/2 approve)`;
         banner.classList.remove('hidden');
-
         document.getElementById('btn-cancel-edit').classList.remove('hidden');
         document.getElementById('btn-submit').textContent = report.status === 'REVISI' ? 'Kirim Ulang Revisi' : 'Simpan Perubahan';
         closeDetail();
@@ -1122,17 +1086,15 @@
       const jamMulai = document.getElementById('f-jam-mulai').value;
       const jamSelesai = document.getElementById('f-jam-selesai').value;
       const catatanUmum = document.getElementById('f-catatan-umum').value.trim();
-      const tasks = state.tasks.filter((t) => t.tugas.trim());
+      const tasks = state.tasks.filter(t => t.tugas.trim()).slice(0, MAX_TASKS);
 
       if (!tanggal) { showToast('Pilih tanggal dulu.'); return; }
       if (!tasks.length) { showToast('Isi minimal 1 tugas.'); return; }
 
       if (!state.editingId) {
-        const dup = state.reports.find((r) => r.tanggal === tanggal);
+        const dup = state.reports.find(r => r.tanggal === tanggal);
         if (dup) {
-          const ok = await askConfirm(
-            `Laporan tanggal ${formatTanggalIndo(tanggal)} sudah ada (No Form ${dup.no_form}). Tetap buat laporan baru?`
-          );
+          const ok = await askConfirm(`Laporan tanggal ${formatTanggalIndo(tanggal)} sudah ada (No Form ${dup.no_form}). Tetap buat laporan baru?`);
           if (!ok) return;
         }
       }
@@ -1141,33 +1103,24 @@
       btn.disabled = true;
 
       const payload = state.editingId
-        ? {
-            action: 'updateReport', token: state.token, id: state.editingId,
-            tanggal, jam_mulai: jamMulai, jam_selesai: jamSelesai, tasks, catatan_umum: catatanUmum
-          }
-        : {
-            action: 'submitReport', token: state.token, client_req_id: state.clientReqId,
-            no_form: noForm, tanggal, jam_mulai: jamMulai, jam_selesai: jamSelesai, tasks, catatan_umum: catatanUmum
-          };
+        ? { action: 'updateReport', token: state.token, id: state.editingId, tanggal, jam_mulai: jamMulai, jam_selesai: jamSelesai, tasks, catatan_umum: catatanUmum }
+        : { action: 'submitReport', token: state.token, client_req_id: state.clientReqId, no_form: noForm, tanggal, jam_mulai: jamMulai, jam_selesai: jamSelesai, tasks, catatan_umum: catatanUmum };
 
       const res = await api(payload, state.editingId ? 'Menyimpan perubahan...' : 'Mengirim ke grup...');
       btn.disabled = false;
 
-      if (!res.ok) {
-        showToast(res.error || 'Gagal menyimpan laporan.');
-        haptic('error');
-        return;
-      }
+      if (!res.ok) { showToast(res.error || 'Gagal menyimpan laporan.'); haptic('error'); return; }
 
+      if (!state.editingId) clearDraftStorage();
       haptic('success');
-      spawnConfetti(['#2481cc', '#38bdf8', '#16a34a', '#facc15']);
+      spawnConfetti(['#38bdf8', '#2563eb', '#22c55e', '#facc15']);
       showToast(state.editingId ? 'Laporan diperbarui & dikirim.' : 'Laporan terkirim ke grup!');
       await refreshReports();
       resetFormToNew();
       switchTab('laporan');
     }
 
-    // ======================== LAPORAN LIST & DETAIL ========================
+    // ======================== LIST & DETAIL ========================
 
     async function refreshReports() {
       const ico = document.getElementById('refresh-ico');
@@ -1177,13 +1130,11 @@
         if (!data.ok) { showToast(data.error || 'Gagal refresh.'); return; }
         state.reports = data.reports || [];
         state.nextNoForm = data.next_no_form || state.nextNoForm;
-        if (!state.editingId) {
-          document.getElementById('f-no-form').value = state.nextNoForm;
-        }
+        if (!state.editingId) document.getElementById('f-no-form').value = state.nextNoForm;
         populateMonthFilter();
         renderList();
         if (state.detailId) {
-          const found = state.reports.find((r) => r.id === state.detailId);
+          const found = state.reports.find(r => r.id === state.detailId);
           if (found) renderDetail(found);
         }
       } finally {
@@ -1194,32 +1145,29 @@
     function populateMonthFilter() {
       const sel = document.getElementById('q-month');
       const months = [];
-      state.reports.forEach((r) => {
+      state.reports.forEach(r => {
         const ym = (r.tanggal || '').slice(0, 7);
         if (ym && !months.includes(ym)) months.push(ym);
       });
       months.sort().reverse();
-      sel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
-        months.map((ym) => `<option value="${ym}">${formatBulanIndo(ym)}</option>`).join('');
+      sel.innerHTML = `<option value="ALL">Semua Bulan</option>` + months.map(ym => `<option value="${ym}">${formatBulanIndo(ym)}</option>`).join('');
       sel.value = months.includes(state.monthFilter) ? state.monthFilter : 'ALL';
       state.monthFilter = sel.value;
     }
 
     function renderList() {
       const q = document.getElementById('q-search').value.trim().toLowerCase();
-      const pendingAll = state.reports.filter((r) => r.status === 'PENDING' || r.status === 'PARTIAL').length;
+      const pendingAll = state.reports.filter(r => r.status === 'PENDING' || r.status === 'PARTIAL').length;
       const badge = document.getElementById('pending-badge');
       badge.textContent = String(pendingAll);
       badge.classList.toggle('hidden', pendingAll === 0);
 
-      const inMonth = state.reports.filter((r) => state.monthFilter === 'ALL' || (r.tanggal || '').startsWith(state.monthFilter));
-      const cApp = inMonth.filter((r) => r.status === 'APPROVED').length;
-      const cPen = inMonth.filter((r) => r.status === 'PENDING' || r.status === 'PARTIAL').length;
-      const cRev = inMonth.filter((r) => r.status === 'REVISI').length;
-      document.getElementById('stats-bar').innerHTML =
-        `<span><b>${cApp}</b> Approved</span> · <span><b>${cPen}</b> Pending</span> · <span><b>${cRev}</b> Revisi</span>`;
+      const inMonth = state.reports.filter(r => state.monthFilter === 'ALL' || (r.tanggal || '').startsWith(state.monthFilter));
+      document.getElementById('kpi-app').textContent = inMonth.filter(r => r.status === 'APPROVED').length;
+      document.getElementById('kpi-pen').textContent = inMonth.filter(r => r.status === 'PENDING' || r.status === 'PARTIAL').length;
+      document.getElementById('kpi-rev').textContent = inMonth.filter(r => r.status === 'REVISI').length;
 
-      const filtered = inMonth.filter((r) => {
+      const filtered = inMonth.filter(r => {
         if (state.statusFilter === 'PENDING_ANY' && r.status !== 'PENDING' && r.status !== 'PARTIAL') return false;
         if (state.statusFilter === 'APPROVED' && r.status !== 'APPROVED') return false;
         if (state.statusFilter === 'REVISI' && r.status !== 'REVISI') return false;
@@ -1233,21 +1181,17 @@
       const box = document.getElementById('report-cards');
       box.innerHTML = '';
       if (!filtered.length) {
-        box.innerHTML = `<div class="card report-card" style="text-align:center;color:var(--muted);padding:26px 14px;cursor:default;">Belum ada laporan pada filter ini.</div>`;
+        box.innerHTML = `<div class="glass report-card" style="text-align:center;color:var(--muted);padding:26px 14px;cursor:default;">Belum ada laporan pada filter ini.</div>`;
         return;
       }
 
       filtered.forEach((r, idx) => {
         const card = document.createElement('div');
-        card.className = 'card report-card';
+        card.className = 'glass report-card';
         card.style.setProperty('--i', Math.min(idx, 8));
         const stInfo = statusBadge(r.status);
-        const restuChip = r.restu_status === 'APPROVED'
-          ? `<span class="badge b-approved">Restu: Approved ✓</span>`
-          : `<span class="badge b-pending">Restu: Menunggu</span>`;
-        const witaChip = r.wita_status === 'APPROVED'
-          ? `<span class="badge b-approved">Wita: Approved ✓</span>`
-          : `<span class="badge b-pending">Wita: Menunggu</span>`;
+        const restuChip = r.restu_status === 'APPROVED' ? `<span class="badge b-approved">Restu: Approved ✓</span>` : `<span class="badge b-pending">Restu: Menunggu</span>`;
+        const witaChip = r.wita_status === 'APPROVED' ? `<span class="badge b-approved">Wita: Approved ✓</span>` : `<span class="badge b-pending">Wita: Menunggu</span>`;
 
         const footHtml = r.status === 'APPROVED'
           ? `<div style="font-size:12px;color:${r.pdf_sent === 'TRUE' ? 'var(--primary)' : 'var(--amber)'};font-weight:600;margin-top:4px;">
@@ -1276,7 +1220,7 @@
     }
 
     function openDetail(id) {
-      const r = state.reports.find((x) => x.id === id);
+      const r = state.reports.find(x => x.id === id);
       if (!r) return;
       state.detailId = id;
       document.getElementById('list-view').classList.add('hidden');
@@ -1301,65 +1245,38 @@
       const b = document.getElementById('d-status-badge');
       b.className = 'badge ' + stInfo.cls;
       b.textContent = stInfo.label;
-
-      document.getElementById('d-meta').innerHTML =
-        `Pelapor: <b>${esc(r.pelapor)}</b> · ${esc(formatTanggalIndo(r.tanggal))}`;
+      document.getElementById('d-meta').innerHTML = `Pelapor: <b>${esc(r.pelapor)}</b> · ${esc(formatTanggalIndo(r.tanggal))}`;
 
       const revBox = document.getElementById('d-revisi-alert');
       if (r.status === 'REVISI') {
         revBox.innerHTML = `<b>Diminta revisi oleh ${esc(r.revisi_by)}</b> (${esc(r.revisi_at)})<br>${esc(r.revisi_note)}`;
         revBox.classList.remove('hidden');
-      } else {
-        revBox.classList.add('hidden');
-      }
+      } else revBox.classList.add('hidden');
 
       const pdfBox = document.getElementById('d-pdf-alert');
       if (r.status === 'APPROVED' && r.pdf_sent !== 'TRUE') {
-        pdfBox.textContent = 'Approval sudah tersimpan, tapi PDF belum berhasil masuk ke Telegram Raka. Tekan Kirim Ulang PDF.';
+        pdfBox.textContent = 'Approval sudah tersimpan, tapi PDF belum masuk ke Telegram Raka. Tekan Kirim Ulang PDF.';
         pdfBox.classList.remove('hidden');
-      } else {
-        pdfBox.classList.add('hidden');
-      }
+      } else pdfBox.classList.add('hidden');
 
       const tasks = r.tasks || [];
-      const tbody = document.getElementById('d-tbody');
-      tbody.innerHTML = tasks.map((t, i) => {
-        const tc = i === 0
-          ? `<td class="c-time" rowspan="${tasks.length}">${esc(r.jam_mulai)} - ${esc(r.jam_selesai)}<br>WIB</td>`
-          : '';
+      document.getElementById('d-tbody').innerHTML = tasks.map((t, i) => {
+        const tc = i === 0 ? `<td class="c-time" rowspan="${tasks.length}">${esc(r.jam_mulai)} - ${esc(r.jam_selesai)}<br>WIB</td>` : '';
         return `<tr><td class="c-no">${i + 1}</td><td>${esc(t.tugas)}</td>${tc}<td>${esc(t.catatan || '')}</td></tr>`;
       }).join('');
 
       const noteWrap = document.getElementById('d-note-wrap');
-      if (r.catatan_umum) {
-        noteWrap.innerHTML = `<b>Catatan:</b> ${esc(r.catatan_umum)}`;
-        noteWrap.classList.remove('hidden');
-      } else {
-        noteWrap.classList.add('hidden');
-      }
+      if (r.catatan_umum) { noteWrap.innerHTML = `<b>Catatan:</b> ${esc(r.catatan_umum)}`; noteWrap.classList.remove('hidden'); }
+      else noteWrap.classList.add('hidden');
 
       document.getElementById('d-sign-list').innerHTML = `
-        <div class="sign-row">
-          <div><b>Dibuat Oleh · Raka Galoh S</b><div class="sub">${esc(r.sent_at_display || r.created_at)}</div></div>
-          <span class="badge b-approved">Dikirim</span>
-        </div>
-        <div class="sign-row">
-          <div><b>Diperiksa Oleh · M Restu A</b><div class="sub">${esc(r.restu_at || 'Belum approve')}</div></div>
-          <span class="badge ${r.restu_status === 'APPROVED' ? 'b-approved' : 'b-pending'}">
-            ${r.restu_status === 'APPROVED' ? 'Approved ✓' : 'Menunggu'}
-          </span>
-        </div>
-        <div class="sign-row">
-          <div><b>Disetujui Oleh · Wiwi Juwita</b><div class="sub">${esc(r.wita_at || 'Belum approve')}</div></div>
-          <span class="badge ${r.wita_status === 'APPROVED' ? 'b-approved' : 'b-pending'}">
-            ${r.wita_status === 'APPROVED' ? 'Approved ✓' : 'Menunggu'}
-          </span>
-        </div>
+        <div class="sign-row"><div><b>Dibuat Oleh · Raka Galoh S</b><div class="sub">${esc(r.sent_at_display || r.created_at)}</div></div><span class="badge b-approved">Dikirim</span></div>
+        <div class="sign-row"><div><b>Diperiksa Oleh · M Restu A</b><div class="sub">${esc(r.restu_at || 'Belum approve')}</div></div><span class="badge ${r.restu_status === 'APPROVED' ? 'b-approved' : 'b-pending'}">${r.restu_status === 'APPROVED' ? 'Approved ✓' : 'Menunggu'}</span></div>
+        <div class="sign-row"><div><b>Disetujui Oleh · Wiwi Juwita</b><div class="sub">${esc(r.wita_at || 'Belum approve')}</div></div><span class="badge ${r.wita_status === 'APPROVED' ? 'b-approved' : 'b-pending'}">${r.wita_status === 'APPROVED' ? 'Approved ✓' : 'Menunggu'}</span></div>
       `;
 
       const inner = document.getElementById('detail-actions-inner');
       inner.innerHTML = '';
-
       if (r.status === 'PENDING' || r.status === 'PARTIAL') {
         const approveRow = document.createElement('div');
         approveRow.className = 'btn-row';
@@ -1414,20 +1331,11 @@
       const ok = await askConfirm(`Approve laporan No Form ${r.no_form} sebagai ${label}?`);
       if (!ok) return;
       const res = await api({ action: 'approveReport', id: r.id, approver: who }, 'Menyimpan approval...');
-      if (!res.ok) {
-        showToast(res.error || 'Gagal approve.');
-        haptic('error');
-        return;
-      }
+      if (!res.ok) { showToast(res.error || 'Gagal approve.'); haptic('error'); return; }
       haptic('success');
-      if (res.pdf_warning) {
-        showToast('Approved tersimpan, tapi PDF gagal: ' + res.pdf_warning);
-      } else if (res.report.status === 'APPROVED') {
-        spawnConfetti(['#16a34a', '#22c55e', '#4ade80', '#facc15', '#2481cc']);
-        showToast('APPROVED lengkap! PDF dikirim ke DM Raka.');
-      } else {
-        showToast('Approved sebagai ' + label + ' tersimpan.');
-      }
+      if (res.pdf_warning) showToast('Approved tersimpan, tapi PDF gagal: ' + res.pdf_warning);
+      else if (res.report.status === 'APPROVED') { spawnConfetti(['#22c55e', '#4ade80', '#38bdf8', '#facc15']); showToast('APPROVED lengkap! PDF dikirim ke DM Raka.'); }
+      else showToast('Approved sebagai ' + label + ' tersimpan.');
       await refreshReports();
     }
 
@@ -1447,17 +1355,8 @@
     async function submitRevision() {
       const note = document.getElementById('rev-note').value.trim();
       if (note.length < 5) { showToast('Isi alasan revisi minimal 5 karakter.'); return; }
-      const res = await api({
-        action: 'requestRevision',
-        id: state.detailId,
-        approver: state.revisiApprover,
-        note
-      }, 'Mengirim revisi...');
-      if (!res.ok) {
-        showToast(res.error || 'Gagal kirim revisi.');
-        haptic('error');
-        return;
-      }
+      const res = await api({ action: 'requestRevision', id: state.detailId, approver: state.revisiApprover, note }, 'Mengirim revisi...');
+      if (!res.ok) { showToast(res.error || 'Gagal kirim revisi.'); haptic('error'); return; }
       document.getElementById('modal-revisi').classList.add('hidden');
       haptic('success');
       showToast('Permintaan revisi dikirim ke grup.');
@@ -1467,11 +1366,7 @@
     function doResendPdf(r) {
       ensureAuthThen(async () => {
         const res = await api({ action: 'resendPdf', token: state.token, id: r.id }, 'Membuat & mengirim PDF...');
-        if (!res.ok) {
-          showToast(res.error || 'Gagal kirim ulang PDF.');
-          haptic('error');
-          return;
-        }
+        if (!res.ok) { showToast(res.error || 'Gagal kirim ulang PDF.'); haptic('error'); return; }
         haptic('success');
         showToast('PDF berhasil dikirim ulang ke DM Raka!');
         await refreshReports();
@@ -1480,16 +1375,10 @@
 
     function doDeleteReport(r) {
       ensureAuthThen(async () => {
-        const ok = await askConfirm(
-          `Yakin hapus permanen laporan No Form ${r.no_form} (${formatTanggalIndo(r.tanggal)})? Data tidak bisa dikembalikan.`
-        );
+        const ok = await askConfirm(`Yakin hapus permanen laporan No Form ${r.no_form} (${formatTanggalIndo(r.tanggal)})?`);
         if (!ok) return;
         const res = await api({ action: 'deleteReport', token: state.token, id: r.id }, 'Menghapus laporan...');
-        if (!res.ok) {
-          showToast(res.error || 'Gagal menghapus laporan.');
-          haptic('error');
-          return;
-        }
+        if (!res.ok) { showToast(res.error || 'Gagal menghapus laporan.'); haptic('error'); return; }
         haptic('success');
         showToast(`Laporan No Form ${r.no_form} dihapus.`);
         if (state.editingId === r.id) resetFormToNew();
@@ -1499,15 +1388,14 @@
       });
     }
 
-    // ======================== CONFETTI & UTILS ========================
+    // ======================== UTILS ========================
 
     function spawnConfetti(palette) {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const colors = palette || ['#2481cc', '#16a34a', '#f59e0b', '#ec4899', '#8b5cf6'];
+      const colors = palette || ['#38bdf8', '#22c55e', '#f59e0b', '#ec4899'];
       const wrap = document.createElement('div');
       wrap.className = 'confetti-layer';
-      const count = 28;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < 28; i++) {
         const p = document.createElement('span');
         p.className = 'confetti-piece';
         const size = 6 + Math.random() * 6;
@@ -1527,7 +1415,6 @@
         p.style.setProperty('--rot-mid', (Number(rotEnd) / 2).toFixed(0) + 'deg');
         p.style.setProperty('--rot-end', rotEnd + 'deg');
         p.style.setProperty('--dur', (0.8 + Math.random() * 0.45).toFixed(2) + 's');
-        p.style.animationDelay = (Math.random() * 0.08).toFixed(2) + 's';
         wrap.appendChild(p);
       }
       document.body.appendChild(wrap);
@@ -1541,8 +1428,12 @@
       return { cls: 'b-pending', label: 'PENDING' };
     }
 
-    function todayWib() {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+    function todayDeviceCalendar() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
     function getDayInfo(ymd) {
@@ -1571,36 +1462,22 @@
     }
 
     function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function askConfirm(msg) {
-      return new Promise((resolve) => {
-        if (tg && tg.showConfirm) {
-          tg.showConfirm(msg, (ok) => resolve(Boolean(ok)));
-        } else {
-          resolve(window.confirm(msg));
-        }
+      return new Promise(resolve => {
+        if (tg && tg.showConfirm) tg.showConfirm(msg, ok => resolve(Boolean(ok)));
+        else resolve(window.confirm(msg));
       });
     }
 
     function haptic(type) {
-      try {
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type);
-      } catch (e) {}
+      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type); } catch (e) {}
     }
 
-    function showLoader(txt) {
-      document.getElementById('loader-txt').textContent = txt || 'Memuat...';
-      document.getElementById('loader').classList.remove('hidden');
-    }
-    function hideLoader() {
-      document.getElementById('loader').classList.add('hidden');
-    }
+    function showLoader(txt) { document.getElementById('loader-txt').textContent = txt || 'Memuat...'; document.getElementById('loader').classList.remove('hidden'); }
+    function hideLoader() { document.getElementById('loader').classList.add('hidden'); }
 
     let toastTimer = null;
     function showToast(msg) {
